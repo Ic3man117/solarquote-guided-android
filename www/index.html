@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarQuote Guided | Simple 4-Step Solar Sizing & Quote Wizard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Clean A4 Print Layout for Step 4 Quotation */
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-block {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 sm:pb-12 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Toast Banner (Replaces native alert) -->
+  <div id="toast-box" class="fixed bottom-24 sm:bottom-6 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER & FIRST-TIME SETUP BANNER                      -->
+  <!-- ========================================================= -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-0.5 flex items-center justify-center shrink-0 shadow">
+          <img id="hdr-logo-img" src="" alt="Company Logo" class="w-full h-full object-cover rounded-[14px] hidden bg-white" onerror="this.classList.add('hidden'); document.getElementById('hdr-logo-icon').classList.remove('hidden');" />
+          <div id="hdr-logo-icon" class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-amber-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base sm:text-lg tracking-tight text-white truncate">SolarQuote Guided</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+              4-Step Wizard
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            <span id="hdr-company-name" class="text-slate-200 font-medium">ZimSun Energy Solutions</span>
+            <span class="mx-1">•</span>
+            <span id="hdr-company-phone">+263 77 200 1234</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Installer Settings Button -->
+      <button onclick="openSettingsModal()" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>Installer Settings</span>
+      </button>
+    </div>
+
+    <!-- First-Time Setup Prompt (Shown until installer customizes details) -->
+    <div id="first-time-banner" class="bg-amber-500 text-slate-950 px-4 py-2 text-xs sm:text-sm font-semibold">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span>👋 First time here? Add your company name, WhatsApp number, and USD prices so quotes carry your brand.</span>
+        </div>
+        <button onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-slate-950 text-amber-400 hover:bg-slate-800 text-xs font-bold transition cursor-pointer">
+          Set Up My Brand & Prices →
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 4-STEP PROGRESS STEPPER                                   -->
+  <!-- ========================================================= -->
+  <nav aria-label="Guided Steps" class="bg-white border-b border-slate-200 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <button id="stepper-1" onclick="goToStep(1)" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition cursor-pointer">
+          <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Quick Start</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">Pick home/shop type</div>
+          </div>
+        </button>
+
+        <button id="stepper-2" onclick="goToStep(2)" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition cursor-pointer">
+          <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">2</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Appliances</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">Count & night needs</div>
+          </div>
+        </button>
+
+        <button id="stepper-3" onclick="goToStep(3)" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition cursor-pointer">
+          <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">3</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">System Fit</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">Battery & backup choice</div>
+          </div>
+        </button>
+
+        <button id="stepper-4" onclick="goToStep(4)" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition cursor-pointer">
+          <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">4</span>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">USD Quote</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">PDF & WhatsApp share</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MAIN WIZARD CONTENT                                       -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ------------------------------------------------------- -->
+    <!-- STEP 1: QUICK START TEMPLATES                           -->
+    <!-- ------------------------------------------------------- -->
+    <section id="step-1" class="wizard-step space-y-6 no-print">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
+          Step 1 of 4 • Fast Start
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          What kind of place are we sizing solar for?
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-1.5">
+          Tap a starting template below. You can easily add, remove, or adjust items on the next screen.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+          <!-- Template 1 -->
+          <button onclick="applyTemplate('cottage')" class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/30 transition cursor-pointer shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">🏡</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 group-hover:bg-amber-100 text-slate-700 group-hover:text-amber-900 transition">
+                  Popular Starter
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-amber-900">2-Bed Starter Home</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                LED lights, Wi-Fi router, 43" TV, upright fridge, phone/laptop charging. Great for essential ZESA backup.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+              <span>Use this template</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- Template 2 -->
+          <button onclick="applyTemplate('family_borehole')" class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/30 transition cursor-pointer shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">💧</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  Most Requested in Zim
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-amber-900">3–4 Bed Home + Borehole</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Fridge + deep freezer, 0.75HP borehole pump, TV, Wi-Fi, lights, laptops & occasional microwave.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+              <span>Use this template</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- Template 3 -->
+          <button onclick="applyTemplate('business')" class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-amber-500 bg-white hover:bg-amber-50/30 transition cursor-pointer shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">🏪</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                  Commercial
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-amber-900">Shop / Clinic / Office</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Beverage/display cooler, POS/computers, internet, security/shop lights, ceiling fans or printer.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+              <span>Use this template</span>
+              <span>→</span>
+            </div>
+          </button>
+
+          <!-- Template 4 -->
+          <button onclick="applyTemplate('scratch')" class="group text-left p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-slate-500 bg-slate-50/70 hover:bg-slate-100/70 transition cursor-pointer flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">✍️</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-slate-600 border border-slate-200">
+                  Custom Build
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 mt-3">Start from Scratch</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Begin with a clean slate and add only the specific appliances your client wants to power.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Start blank list</span>
+              <span>→</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- STEP 2: CUSTOMIZE APPLIANCES (PLAIN ENGLISH)            -->
+    <!-- ------------------------------------------------------- -->
+    <section id="step-2" class="wizard-step hidden space-y-6 no-print">
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="goToStep(1)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span>←</span>
+          <span>Change Property Type</span>
+        </button>
+        <span class="text-xs font-bold text-slate-500">Step 2 of 4 • Appliances</span>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adjust appliances & night-time needs</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Use <strong>+ / -</strong> to set quantities. Toggle <strong>"Runs at night"</strong> if the item should stay on when ZESA is off at night. Fridges, freezers, and pumps automatically get motor start-up protection.
+          </p>
+        </div>
+
+        <!-- Add Custom Item Box -->
+        <form onsubmit="addGuidedAppliance(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Add Another Appliance</label>
+            <input type="text" id="guide-app-name" required placeholder="e.g., Washing Machine, StarLink, Water Pump" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Power (Watts)</label>
+            <input type="number" id="guide-app-watts" required min="1" max="20000" placeholder="e.g., 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Hours / Day</label>
+            <input type="number" id="guide-app-hours" required min="0.2" max="24" step="0.2" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer">
+              + Add
+            </button>
+          </div>
+        </form>
+
+        <!-- Appliance Cards List -->
+        <div id="guided-appliance-list" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Desktop Continue Button -->
+        <div class="hidden sm:flex items-center justify-between pt-4 border-t border-slate-100">
+          <div class="text-sm text-slate-600">
+            Estimated System: <strong id="step2-inline-summary" class="text-slate-900">5kVA Inverter • 1 Lithium Battery</strong>
+          </div>
+          <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition cursor-pointer">
+            <span>Next: Recommended System</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Sticky Bottom Bar for Step 2 -->
+      <div class="sm:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-white px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-3 z-30">
+        <div class="min-w-0">
+          <div class="text-[11px] text-amber-300 font-semibold">Live Estimate</div>
+          <div id="step2-mobile-summary" class="text-xs font-bold truncate">5kVA • 1 Battery</div>
+        </div>
+        <button onclick="goToStep(3)" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs cursor-pointer">
+          Next: System →
+        </button>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- STEP 3: SYSTEM RECOMMENDATION & SIMPLE CHOICES          -->
+    <!-- ------------------------------------------------------- -->
+    <section id="step-3" class="wizard-step hidden space-y-6 no-print">
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="goToStep(2)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span>←</span>
+          <span>Back to Appliances</span>
+        </button>
+        <span class="text-xs font-bold text-slate-500">Step 3 of 4 • System Recommendation</span>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+            Tailored for Zimbabwe Sun & ZESA Outages
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Your Recommended Solar Setup</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Sized using 5.0 Peak Sun Hours (conservative Zimbabwe winter buffer) and a 1.25 system efficiency factor.
+          </p>
+        </div>
+
+        <!-- Two Simple Choices: Battery & Backup Buffer -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Choice A: Battery Type -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              1. Battery Choice
+            </label>
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" id="btn-bat-lithium" onclick="setBatteryType('lithium')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Lithium LiFePO4 (5.12kWh)</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Recommended</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">Longer lifespan, uses up to 85% of stored power safely, fast charging.</p>
+              </button>
+
+              <button type="button" id="btn-bat-gel" onclick="setBatteryType('gel')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Gel / Lead-Acid (200Ah 12V)</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Lower Upfront Cost</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">Lower initial price, but uses 50% depth of discharge and needs earlier replacement.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Choice B: Night / Outage Backup Buffer -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              2. Backup Comfort Level
+            </label>
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" id="btn-buf-standard" onclick="setAutonomy(1.0)" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Standard Night Backup (1.0x)</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Balanced</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">Covers typical overnight ZESA outages for your selected night appliances.</p>
+              </button>
+
+              <button type="button" id="btn-buf-extended" onclick="setAutonomy(1.5)" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Extra Cloudy / Long Outage Buffer (1.5x)</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Extra Peace of Mind</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">Adds 50% extra battery headroom for rainy days or heavy evening usage.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plain-English Component Breakdown Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Inverter Card -->
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">Inverter</div>
+            <div id="rec-card-inverter" class="text-2xl font-extrabold text-slate-900 mt-1">5kVA Hybrid</div>
+            <p id="rec-reason-inverter" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              Handles running appliances plus motor start-up surge smoothly without tripping.
+            </p>
+          </div>
+
+          <!-- Battery Card -->
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Battery Bank</div>
+            <div id="rec-card-battery" class="text-2xl font-extrabold text-slate-900 mt-1">1x 5.12kWh</div>
+            <p id="rec-reason-battery" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              Stores energy for night-time use so fridges, lights, and Wi-Fi keep running.
+            </p>
+          </div>
+
+          <!-- Solar Panels Card -->
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Solar Panels (550W)</div>
+            <div id="rec-card-panels" class="text-2xl font-extrabold text-slate-900 mt-1">6 Panels (3.30kWp)</div>
+            <p id="rec-reason-panels" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              Even-numbered string sized for Zimbabwe sun to power daytime loads and recharge batteries.
+            </p>
+          </div>
+        </div>
+
+        <!-- Continue to Step 4 -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-slate-600">
+            Estimated Total Package: <strong id="step3-price-preview" class="text-lg text-emerald-700 font-extrabold">$0.00 USD</strong>
+          </div>
+          <button onclick="goToStep(4)" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+            <span>Next: Generate Client Quote</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- -->
+    <!-- STEP 4: INSTANT QUOTE, PRINTABLE PDF & WHATSAPP SHARE    -->
+    <!-- ------------------------------------------------------- -->
+    <section id="step-4" class="wizard-step hidden space-y-6">
+      <div class="flex items-center justify-between gap-3 no-print">
+        <button onclick="goToStep(3)" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+          <span>←</span>
+          <span>Adjust System Choices</span>
+        </button>
+        <span class="text-xs font-bold text-slate-500">Step 4 of 4 • Instant Quote</span>
+      </div>
+
+      <!-- Quick Client Info Input (Hidden when printing PDF) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm no-print">
+        <h2 class="text-base font-extrabold text-slate-900 mb-3">Client Details for Quotation</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client Name</label>
+            <input type="text" id="client-name-input" oninput="updateQuoteClientInfo()" placeholder="e.g., Mrs. Chipo Nyathi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Town / Suburb (Zimbabwe)</label>
+            <input type="text" id="client-town-input" list="zim-towns" oninput="updateQuoteClientInfo()" value="Chegutu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <datalist id="zim-towns">
+              <option value="Harare"></option>
+              <option value="Chegutu"></option>
+              <option value="Bulawayo"></option>
+              <option value="Kwekwe"></option>
+              <option value="Kadoma"></option>
+              <option value="Gweru"></option>
+              <option value="Chinhoyi"></option>
+              <option value="Mutare"></option>
+              <option value="Masvingo"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Client WhatsApp (Optional)</label>
+            <input type="text" id="client-wa-input" placeholder="e.g., 0772 123 456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Printable A4 Quotation Card -->
+      <div id="printable-quote-card" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm print-card">
+        <div class="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b-2 border-slate-900">
+          <div>
+            <h2 id="quote-brand-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">ZimSun Energy Solutions</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Solar Sizing & Installation Quotation • Zimbabwe</p>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">WhatsApp / Phone: <span id="quote-brand-phone">+263 77 200 1234</span></p>
+          </div>
+          <div class="sm:text-right text-xs text-slate-600">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 font-extrabold uppercase">Quotation</span>
+            <p class="mt-1.5"><strong>Ref:</strong> <span id="quote-ref">SG-2026-801</span></p>
+            <p><strong>Date:</strong> <span id="quote-date-str"></span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold uppercase text-slate-400 text-[10px]">Prepared For</div>
+            <div id="quote-to-name" class="text-sm font-bold text-slate-900 mt-0.5">Valued Client</div>
+            <div id="quote-to-town" class="text-slate-600 mt-0.5">Chegutu, Zimbabwe</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="font-bold uppercase text-emerald-700 text-[10px]">System Overview</div>
+            <div id="quote-sys-overview" class="text-xs font-semibold text-slate-800 mt-1 leading-relaxed">
+              5kVA Hybrid Inverter • 5.12kWh Battery • 3.30kWp Solar
+            </div>
+          </div>
+        </div>
+
+        <!-- Bill of Quantities Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs">
+                <th class="py-2.5 px-3 rounded-tl-lg">Item</th>
+                <th class="py-2.5 px-3 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Unit (USD)</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-lg">Total (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="guided-quote-tbody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Grand Total -->
+        <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <p class="text-xs text-slate-500 max-w-md">
+            Prices in USD. Includes mounting hardware, DC/AC protection, cables, and installation labor. Valid for 14 days.
+          </p>
+          <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-between sm:gap-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Total Quote</span>
+            <span id="guided-grand-total" class="text-xl sm:text-2xl font-extrabold text-white">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: WhatsApp, Print/PDF, Start New -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+        <button onclick="goToStep(1)" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+          ↺ Start Another Quote
+        </button>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+            <span>🖨️</span>
+            <span>Save / Print PDF</span>
+          </button>
+
+          <button onclick="shareGuidedWhatsApp()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+            <span>💬</span>
+            <span>Send via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- INSTALLER SETTINGS MODAL (SAVED TO LOCALSTORAGE)          -->
+  <!-- ========================================================= -->
+  <div id="guided-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Installer Settings & USD Price List</h3>
+          <p class="text-xs text-slate-400">Saved automatically on this device for your quotes.</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveGuidedSettings(event)" class="p-6 max-h-[78vh] overflow-y-auto space-y-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Company Name</label>
+            <input type="text" id="cfg-company-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number</label>
+            <input type="text" id="cfg-company-phone" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Logo URL (Optional)</label>
+            <input type="url" id="cfg-company-logo" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Inverter Prices (USD $)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div><label class="block text-[11px] font-semibold text-slate-600">1.5kVA ($)</label><input type="number" id="cfg-inv-1.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">3kVA ($)</label><input type="number" id="cfg-inv-3" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">3.5kVA ($)</label><input type="number" id="cfg-inv-3.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">5kVA ($)</label><input type="number" id="cfg-inv-5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">6kVA ($)</label><input type="number" id="cfg-inv-6" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">8kVA ($)</label><input type="number" id="cfg-inv-8" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">10kVA ($)</label><input type="number" id="cfg-inv-10" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600">12kVA ($)</label><input type="number" id="cfg-inv-12" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Batteries, 550W Panels, BOS & Labor (USD $)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Lithium 5.12kWh 48V ($)</label><input type="number" id="cfg-bat-li" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Gel 200Ah 12V ($)</label><input type="number" id="cfg-bat-gel" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">550W Mono Panel ($)</label><input type="number" id="cfg-panel-550" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">BOS Protection & Mounts ($)</label><input type="number" id="cfg-bos" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Installation Labor ($)</label><input type="number" id="cfg-labor" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY_SETTINGS = 'solarquote_guided_settings_v1';
+    const INVERTER_TIERS = [1.5, 3, 3.5, 5, 6, 8, 10, 12];
+
+    const DEFAULT_GUIDED_SETTINGS = {
+      configuredByUser: false,
+      companyName: 'ZimSun Energy Solutions',
+      companyPhone: '+263 77 200 1234',
+      companyLogo: '',
+      inverterPrices: {
+        '1.5': 260,
+        '3': 380,
+        '3.5': 430,
+        '5': 620,
+        '6': 750,
+        '8': 1150,
+        '10': 1450,
+        '12': 1750
+      },
+      lithium512Price: 1050,
+      gel200Price: 210,
+      panel550Price: 115,
+      bosKitPrice: 280,
+      laborPrice: 250
+    };
+
+    // Keywords that automatically trigger motor/compressor surge protection in the background
+    const MOTOR_KEYWORDS = ['fridge', 'freezer', 'cooler', 'pump', 'borehole', 'aircon', 'ac', 'washing', 'compressor', 'grinder', 'drill'];
+
+    function detectMotorSurge(name) {
+      const lower = (name || '').toLowerCase();
+      return MOTOR_KEYWORDS.some(k => lower.includes(k));
+    }
+
+    const TEMPLATES = {
+      cottage: [
+        { id: 1, name: 'LED Room & Security Lights', watts: 10, qty: 6, hours: 6, night: true, isMotor: false },
+        { id: 2, name: 'Wi-Fi Router & Fibre Box', watts: 15, qty: 1, hours: 24, night: true, isMotor: false },
+        { id: 3, name: '43" Smart TV & Decoder', watts: 95, qty: 1, hours: 5, night: true, isMotor: false },
+        { id: 4, name: 'Upright Fridge', watts: 150, qty: 1, hours: 10, night: true, isMotor: true },
+        { id: 5, name: 'Phone & Laptop Chargers', watts: 65, qty: 2, hours: 4, night: true, isMotor: false }
+      ],
+      family_borehole: [
+        { id: 101, name: 'LED Lights (Indoor & Yard)', watts: 10, qty: 8, hours: 6, night: true, isMotor: false },
+        { id: 102, name: 'Wi-Fi Router & Fibre Box', watts: 15, qty: 1, hours: 24, night: true, isMotor: false },
+        { id: 103, name: '55" Smart TV & Decoder', watts: 120, qty: 1, hours: 5, night: true, isMotor: false },
+        { id: 104, name: 'Upright Fridge', watts: 150, qty: 1, hours: 10, night: true, isMotor: true },
+        { id: 105, name: 'Deep Freezer', watts: 200, qty: 1, hours: 10, night: true, isMotor: true },
+        { id: 106, name: '0.75HP Borehole Pump', watts: 560, qty: 1, hours: 1.5, night: false, isMotor: true },
+        { id: 107, name: 'Laptops & Chargers', watts: 65, qty: 2, hours: 6, night: true, isMotor: false },
+        { id: 108, name: 'Microwave Oven', watts: 1000, qty: 1, hours: 0.3, night: false, isMotor: false }
+      ],
+      business: [
+        { id: 201, name: 'Shop / Office LED Lights', watts: 18, qty: 8, hours: 10, night: false, isMotor: false },
+        { id: 202, name: 'Beverage / Display Cooler', watts: 220, qty: 1, hours: 12, night: true, isMotor: true },
+        { id: 203, name: 'POS / Office Computers', watts: 90, qty: 2, hours: 8, night: false, isMotor: false },
+        { id: 204, name: 'Internet & CCTV DVR', watts: 35, qty: 1, hours: 24, night: true, isMotor: false }
+      ],
+      scratch: []
+    };
+
+    let state = {
+      step: 1,
+      settings: JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS)) || JSON.parse(JSON.stringify(DEFAULT_GUIDED_SETTINGS)),
+      appliances: JSON.parse(JSON.stringify(TEMPLATES.family_borehole)),
+      batteryType: 'lithium', // 'lithium' | 'gel'
+      autonomy: 1.0,          // 1.0 | 1.5
+      computed: null,
+      grandTotal: 0
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('quote-date-str').textContent = new Date().toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      document.getElementById('quote-ref').textContent = 'SG-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900);
+
+      applyBrandHeader();
+      renderApplianceCards();
+      recalculateGuidedSystem();
+      goToStep(1);
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg border-l-4 border-amber-400 text-xs sm:text-sm font-semibold transition-all';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function applyBrandHeader() {
+      const s = state.settings;
+      document.getElementById('hdr-company-name').textContent = s.companyName;
+      document.getElementById('hdr-company-phone').textContent = s.companyPhone;
+      document.getElementById('quote-brand-title').textContent = s.companyName;
+      document.getElementById('quote-brand-phone').textContent = s.companyPhone;
+
+      const banner = document.getElementById('first-time-banner');
+      if (s.configuredByUser) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+      }
+
+      const img = document.getElementById('hdr-logo-img');
+      const icon = document.getElementById('hdr-logo-icon');
+      if (s.companyLogo && s.companyLogo.trim()) {
+        img.src = s.companyLogo;
+        img.classList.remove('hidden');
+        icon.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        icon.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    // STEP NAVIGATION
+    // =========================================================
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      document.querySelectorAll('.wizard-step').forEach((sec, idx) => {
+        if (idx + 1 === stepNum) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`stepper-${i}`);
+        const badge = btn.querySelector('.step-badge');
+        if (i === stepNum) {
+          btn.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-slate-950 text-left transition cursor-pointer shadow-sm';
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-amber-500 text-slate-950';
+        } else if (i < stepNum) {
+          btn.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 text-emerald-900 text-left transition cursor-pointer';
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-emerald-600 text-white';
+        } else {
+          btn.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 text-left transition cursor-pointer';
+          badge.className = 'step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-slate-200 text-slate-700';
+        }
+      }
+
+      if (stepNum === 2) renderApplianceCards();
+      if (stepNum === 3 || stepNum === 4) recalculateGuidedSystem();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // STEP 1: TEMPLATES
+    // =========================================================
+    function applyTemplate(key) {
+      const list = TEMPLATES[key] || [];
+      state.appliances = JSON.parse(JSON.stringify(list)).map(item => ({
+        ...item,
+        isMotor: item.isMotor || detectMotorSurge(item.name)
+      }));
+      recalculateGuidedSystem();
+      goToStep(2);
+      const labelMap = {
+        cottage: '2-Bed Starter Home',
+        family_borehole: '3–4 Bed Home + Borehole',
+        business: 'Shop / Clinic / Office',
+        scratch: 'Blank List'
+      };
+      showToast(`Loaded "${labelMap[key] || 'Template'}"`);
+    }
+
+    // =========================================================
+    // STEP 2: APPLIANCE CONTROLS
+    // =========================================================
+    function renderApplianceCards() {
+      const container = document.getElementById('guided-appliance-list');
+      if (state.appliances.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50">
+            <p class="text-sm font-semibold text-slate-700">No appliances in your list yet.</p>
+            <p class="text-xs text-slate-500 mt-1">Add an item above or jump to Step 1 to pick a starting template.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.appliances.map(item => {
+        const motorBadge = item.isMotor
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">⚡ Motor surge protected</span>`
+          : '';
+
+        const nightBtnStyle = item.night
+          ? 'bg-indigo-600 text-white border-indigo-600'
+          : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(item.name)}</span>
+                ${motorBadge}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                ${item.watts}W each • ~${item.hours} hrs/day (${Math.round(item.watts * item.qty * item.hours).toLocaleString()} Wh/day)
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+              <!-- Night ZESA Toggle -->
+              <button type="button" onclick="toggleNight(${item.id})" class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${nightBtnStyle}">
+                ${item.night ? '🌙 Runs at Night: Yes' : '☀️ Daytime Only'}
+              </button>
+
+              <!-- + / - Quantity Stepper -->
+              <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 overflow-hidden">
+                <button type="button" onclick="changeQty(${item.id}, -1)" class="px-3 py-2 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">−</button>
+                <span class="px-3 py-1.5 text-sm font-extrabold text-slate-900 min-w-[2.2rem] text-center">${item.qty}</span>
+                <button type="button" onclick="changeQty(${item.id}, 1)" class="px-3 py-2 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">+</button>
+              </div>
+
+              <!-- Remove Item -->
+              <button type="button" onclick="deleteAppliance(${item.id})" title="Remove" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addGuidedAppliance(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('guide-app-name');
+      const wattsEl = document.getElementById('guide-app-watts');
+      const hoursEl = document.getElementById('guide-app-hours');
+
+      const name = nameEl.value.trim();
+      const watts = parseFloat(wattsEl.value) || 0;
+      const hours = parseFloat(hoursEl.value) || 1;
+      if (!name || watts <= 0) return;
+
+      state.appliances.push({
+        id: Date.now(),
+        name,
+        watts,
+        qty: 1,
+        hours,
+        night: true,
+        isMotor: detectMotorSurge(name)
+      });
+
+      nameEl.value = '';
+      wattsEl.value = '';
+      hoursEl.value = '4';
+      renderApplianceCards();
+      recalculateGuidedSystem();
+      showToast(`Added "${name}"`);
+    }
+
+    function changeQty(id, delta) {
+      const item = state.appliances.find(a => a.id === id);
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        deleteAppliance(id);
+        return;
+      }
+      item.qty = nextQty;
+      renderApplianceCards();
+      recalculateGuidedSystem();
+    }
+
+    function toggleNight(id) {
+      const item = state.appliances.find(a => a.id === id);
+      if (!item) return;
+      item.night = !item.night;
+      renderApplianceCards();
+      recalculateGuidedSystem();
+    }
+
+    function deleteAppliance(id) {
+      state.appliances = state.appliances.filter(a => a.id !== id);
+      renderApplianceCards();
+      recalculateGuidedSystem();
+    }
+
+    // =========================================================
+    // STEP 3: SIZING ENGINE & SIMPLE PREFERENCE TOGGLES
+    // =========================================================
+    function setBatteryType(type) {
+      state.batteryType = type;
+      recalculateGuidedSystem();
+    }
+
+    function setAutonomy(mult) {
+      state.autonomy = mult;
+      recalculateGuidedSystem();
+    }
+
+    function recalculateGuidedSystem() {
+      // Update Step 3 toggle button styles
+      const btnLi = document.getElementById('btn-bat-lithium');
+      const btnGel = document.getElementById('btn-bat-gel');
+      if (state.batteryType === 'lithium') {
+        btnLi.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition cursor-pointer';
+        btnGel.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition cursor-pointer opacity-80';
+      } else {
+        btnGel.className = 'p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left transition cursor-pointer';
+        btnLi.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition cursor-pointer opacity-80';
+      }
+
+      const btnStd = document.getElementById('btn-buf-standard');
+      const btnExt = document.getElementById('btn-buf-extended');
+      if (state.autonomy === 1.0) {
+        btnStd.className = 'p-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left transition cursor-pointer';
+        btnExt.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition cursor-pointer opacity-80';
+      } else {
+        btnExt.className = 'p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition cursor-pointer';
+        btnStd.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition cursor-pointer opacity-80';
+      }
+
+      // Compute loads
+      let totalDailyWh = 0;
+      let nightWh = 0;
+      let runningW = 0;
+      let peakSurgeW = 0;
+      let motors = [];
+
+      state.appliances.forEach(item => {
+        const w = item.watts * item.qty;
+        totalDailyWh += w * item.hours;
+        runningW += w;
+        if (item.night) {
+          const nHrs = item.hours > 12 ? Math.min(12, item.hours * 0.55) : item.hours;
+          nightWh += w * nHrs;
+        }
+        if (item.isMotor) {
+          motors.push(w);
+        } else {
+          peakSurgeW += w;
+        }
+      });
+
+      motors.sort((a, b) => b - a);
+      motors.forEach((mw, i) => {
+        peakSurgeW += i === 0 ? mw * 3.0 : mw * 1.5;
+      });
+
+      // Inverter tier selection
+      const kvaRun = (runningW * 1.25) / 1000 / 0.8;
+      const kvaSurge = (peakSurgeW / 1.8) / 1000;
+      const reqKva = Math.max(kvaRun, kvaSurge, 1.5);
+      let invKva = INVERTER_TIERS[INVERTER_TIERS.length - 1];
+      for (const t of INVERTER_TIERS) {
+        if (t >= reqKva) {
+          invKva = t;
+          break;
+        }
+      }
+
+      // Battery sizing
+      const usableWh = Math.max(nightWh, totalDailyWh * 0.45) * state.autonomy;
+      let batCount = 1;
+      let batKwh = 0;
+      let batLabel = '';
+
+      if (state.batteryType === 'lithium') {
+        const dod = 0.85;
+        batCount = Math.max(1, Math.ceil((usableWh / dod) / 5120));
+        batKwh = batCount * 5.12;
+        batLabel = `${batCount}x 5.12kWh Lithium (${batKwh.toFixed(2)}kWh)`;
+      } else {
+        const dod = 0.50;
+        const rawGel = Math.max(2, Math.ceil((usableWh / dod) / 2400));
+        const mult = invKva >= 5 ? 4 : 2;
+        batCount = Math.ceil(rawGel / mult) * mult;
+        batKwh = batCount * 2.4;
+        batLabel = `${batCount}x 200Ah Gel (${batKwh.toFixed(1)}kWh)`;
+      }
+
+      // 550W Solar Panels (5.0 PSH Zimbabwe winter buffer * 1.25 loss factor, rounded to even number)
+      const panelWatts = 550;
+      const reqArrayW = (totalDailyWh * 1.25) / 5.0;
+      let rawPanels = Math.ceil(reqArrayW / panelWatts);
+      let panelCount = totalDailyWh > 0 ? Math.max(2, rawPanels % 2 === 0 ? rawPanels : rawPanels + 1) : 0;
+      const totalKwp = (panelCount * panelWatts) / 1000;
+
+      state.computed = {
+        totalDailyWh,
+        nightWh,
+        runningW,
+        peakSurgeW,
+        invKva,
+        batCount,
+        batKwh,
+        batLabel,
+        panelCount,
+        panelWatts,
+        totalKwp
+      };
+
+      // Update Step 2 live bar
+      const shortSummary = `${invKva}kVA • ${batCount} ${state.batteryType === 'lithium' ? 'Lithium' : 'Gel'} • ${panelCount} Panels`;
+      document.getElementById('step2-inline-summary').textContent = shortSummary;
+      document.getElementById('step2-mobile-summary').textContent = shortSummary;
+
+      // Update Step 3 Cards & Plain-English Explanations
+      document.getElementById('rec-card-inverter').textContent = `${invKva}kVA Hybrid`;
+      document.getElementById('rec-reason-inverter').textContent = motors.length > 0
+        ? `Sized for ${Math.round(runningW)}W running load plus motor start-up surge up to ${Math.round(peakSurgeW)}W.`
+        : `Sized comfortably for ${Math.round(runningW)}W running load with room for future growth.`;
+
+      document.getElementById('rec-card-battery').textContent = batLabel;
+      document.getElementById('rec-reason-battery').textContent = state.batteryType === 'lithium'
+        ? `Uses 85% safe depth of discharge to power ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`
+        : `Uses 50% safe depth of discharge to deliver ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`;
+
+      document.getElementById('rec-card-panels').textContent = `${panelCount} Panels (${totalKwp.toFixed(2)}kWp)`;
+      document.getElementById('rec-reason-panels').textContent = `Even string of 550W panels sized for ${(totalDailyWh / 1000).toFixed(1)}kWh/day using 5.0 sun hours & 1.25 loss factor.`;
+
+      renderGuidedQuote();
+    }
+
+    // =========================================================
+    // STEP 4: QUOTE RENDERING, PRINT & WHATSAPP
+    // =========================================================
+    function updateQuoteClientInfo() {
+      const name = document.getElementById('client-name-input').value.trim() || 'Valued Client';
+      const town = document.getElementById('client-town-input').value.trim() || 'Zimbabwe';
+      document.getElementById('quote-to-name').textContent = name;
+      document.getElementById('quote-to-town').textContent = `${town}, Zimbabwe`;
+    }
+
+    function renderGuidedQuote() {
+      const c = state.computed;
+      const s = state.settings;
+      if (!c) return;
+
+      const invPrice = Number(s.inverterPrices[String(c.invKva)] || 620);
+      const batPrice = state.batteryType === 'lithium' ? Number(s.lithium512Price) : Number(s.gel200Price);
+      const batDesc = state.batteryType === 'lithium'
+        ? 'Lithium LiFePO4 5.12kWh 48V Wall Battery'
+        : 'Deep Cycle Gel 200Ah 12V Battery';
+      const panelPrice = Number(s.panel550Price);
+      const scale = c.invKva >= 8 ? 1.45 : (c.invKva >= 5 ? 1.0 : 0.8);
+      const bosPrice = Math.round(s.bosKitPrice * scale);
+      const laborPrice = Math.round(s.laborPrice * scale);
+
+      const rows = [
+        { name: `${c.invKva}kVA Pure Sine Wave Hybrid Inverter`, qty: 1, unit: invPrice },
+        { name: batDesc, qty: c.batCount, unit: batPrice },
+        { name: `550W Monocrystalline Solar Panel`, qty: c.panelCount, unit: panelPrice },
+        { name: 'Mounting Rails, Breakers, Surge Protection & Cables', qty: 1, unit: bosPrice },
+        { name: 'Installation & Commissioning Labor', qty: 1, unit: laborPrice }
+      ];
+
+      let total = 0;
+      document.getElementById('guided-quote-tbody').innerHTML = rows.map(r => {
+        const line = r.qty * r.unit;
+        total += line;
+        return `
+          <tr>
+            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-700">${r.qty}</td>
+            <td class="py-3 px-3 text-right text-slate-600">$${r.unit.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-900">$${line.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        `;
+      }).join('');
+
+      state.grandTotal = total;
+      const formattedTotal = `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('guided-grand-total').textContent = formattedTotal;
+      document.getElementById('step3-price-preview').textContent = `${formattedTotal} USD`;
+      document.getElementById('quote-sys-overview').textContent =
+        `${c.invKva}kVA Inverter • ${c.batLabel} • ${c.panelCount}x 550W (${c.totalKwp.toFixed(2)}kWp)`;
+    }
+
+    function shareGuidedWhatsApp() {
+      const c = state.computed;
+      const s = state.settings;
+      const clientName = document.getElementById('client-name-input').value.trim() || 'Valued Client';
+      const town = document.getElementById('client-town-input').value.trim() || 'Zimbabwe';
+      const totalStr = state.grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const text = `*SOLAR QUOTATION - ${s.companyName.toUpperCase()}*\n` +
+        `Client: *${clientName}* (${town})\n\n` +
+        `*Recommended System:*\n` +
+        `• Inverter: ${c.invKva}kVA Hybrid\n` +
+        `• Battery: ${c.batLabel}\n` +
+        `• Solar: ${c.panelCount}x 550W Panels (${c.totalKwp.toFixed(2)}kWp)\n` +
+        `• Includes mounting kit, protection & installation\n\n` +
+        `*Total Price: $${totalStr} USD*\n\n` +
+        `Contact us to book installation: ${s.companyPhone}`;
+
+      let targetPhone = document.getElementById('client-wa-input').value.trim() || s.companyPhone;
+      let digits = targetPhone.replace(/\D/g, '');
+      if (digits.startsWith('07') && digits.length === 10) {
+        digits = '263' + digits.substring(1);
+      }
+
+      const url = digits
+        ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================
+    // INSTALLER SETTINGS MODAL
+    // =========================================================
+    function openSettingsModal() {
+      const s = state.settings;
+      document.getElementById('cfg-company-name').value = s.companyName;
+      document.getElementById('cfg-company-phone').value = s.companyPhone;
+      document.getElementById('cfg-company-logo').value = s.companyLogo || '';
+
+      INVERTER_TIERS.forEach(t => {
+        document.getElementById(`cfg-inv-${t}`).value = s.inverterPrices[String(t)];
+      });
+
+      document.getElementById('cfg-bat-li').value = s.lithium512Price;
+      document.getElementById('cfg-bat-gel').value = s.gel200Price;
+      document.getElementById('cfg-panel-550').value = s.panel550Price;
+      document.getElementById('cfg-bos').value = s.bosKitPrice;
+      document.getElementById('cfg-labor').value = s.laborPrice;
+
+      const modal = document.getElementById('guided-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('guided-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveGuidedSettings(e) {
+      e.preventDefault();
+      const updated = {
+        configuredByUser: true,
+        companyName: document.getElementById('cfg-company-name').value.trim() || DEFAULT_GUIDED_SETTINGS.companyName,
+        companyPhone: document.getElementById('cfg-company-phone').value.trim() || DEFAULT_GUIDED_SETTINGS.companyPhone,
+        companyLogo: document.getElementById('cfg-company-logo').value.trim(),
+        inverterPrices: {},
+        lithium512Price: parseFloat(document.getElementById('cfg-bat-li').value) || 0,
+        gel200Price: parseFloat(document.getElementById('cfg-bat-gel').value) || 0,
+        panel550Price: parseFloat(document.getElementById('cfg-panel-550').value) || 0,
+        bosKitPrice: parseFloat(document.getElementById('cfg-bos').value) || 0,
+        laborPrice: parseFloat(document.getElementById('cfg-labor').value) || 0
+      };
+
+      INVERTER_TIERS.forEach(t => {
+        updated.inverterPrices[String(t)] = parseFloat(document.getElementById(`cfg-inv-${t}`).value) || 0;
+      });
+
+      state.settings = updated;
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(updated));
+      applyBrandHeader();
+      recalculateGuidedSystem();
+      closeSettingsModal();
+      showToast('Saved your company branding & USD prices');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
