@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolarQuote Guided | Simple 4-Step Solar Sizing & Quote Wizard</title>
+  <title>SolarQuote Guided | Novatek Energy Solutions</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -28,6 +28,12 @@
       color: #0f172a;
     }
 
+    /* Hide number input spin arrows for cleaner mobile UI */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+
     /* Clean A4 Print Layout for Step 4 Quotation */
     @media print {
       @page {
@@ -43,9 +49,6 @@
       .no-print {
         display: none !important;
       }
-      .print-only-block {
-        display: block !important;
-      }
       .print-card {
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
@@ -57,7 +60,7 @@
 </head>
 <body class="min-h-screen flex flex-col pb-24 sm:pb-12 antialiased selection:bg-amber-200 selection:text-slate-900">
 
-  <!-- Toast Banner (Replaces native alert) -->
+  <!-- Toast Notification Banner (Replaces native alert) -->
   <div id="toast-box" class="fixed bottom-24 sm:bottom-6 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- ========================================================= -->
@@ -84,7 +87,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400 truncate">
-            <span id="hdr-company-name" class="text-slate-200 font-medium">ZimSun Energy Solutions</span>
+            <span id="hdr-company-name" class="text-amber-300 font-semibold">Novatek Energy Solutions</span>
             <span class="mx-1">•</span>
             <span id="hdr-company-phone">+263 77 200 1234</span>
           </p>
@@ -92,23 +95,31 @@
       </div>
 
       <!-- Installer Settings Button -->
-      <button onclick="openSettingsModal()" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-        <span>Installer Settings</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openArchiveDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>🗂️</span>
+          <span>Archive</span>
+          <span id="archive-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">0</span>
+        </button>
+
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Installer Settings</span>
+        </button>
+      </div>
     </div>
 
-    <!-- First-Time Setup Prompt (Shown until installer customizes details) -->
+    <!-- First-Time Setup Prompt -->
     <div id="first-time-banner" class="bg-amber-500 text-slate-950 px-4 py-2 text-xs sm:text-sm font-semibold">
       <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span>👋 First time here? Add your company name, WhatsApp number, and USD prices so quotes carry your brand.</span>
+          <span>👋 Customize your WhatsApp number, logo, and USD prices anytime in Installer Settings.</span>
         </div>
         <button onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-slate-950 text-amber-400 hover:bg-slate-800 text-xs font-bold transition cursor-pointer">
-          Set Up My Brand & Prices →
+          Edit Brand & Prices →
         </button>
       </div>
     </div>
@@ -132,7 +143,7 @@
           <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">2</span>
           <div class="min-w-0">
             <div class="text-xs font-extrabold truncate">Appliances</div>
-            <div class="text-[11px] opacity-75 truncate hidden sm:block">Count & night needs</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">Watts, hours & night</div>
           </div>
         </button>
 
@@ -140,7 +151,7 @@
           <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">3</span>
           <div class="min-w-0">
             <div class="text-xs font-extrabold truncate">System Fit</div>
-            <div class="text-[11px] opacity-75 truncate hidden sm:block">Battery & backup choice</div>
+            <div class="text-[11px] opacity-75 truncate hidden sm:block">Battery, backup & BOS</div>
           </div>
         </button>
 
@@ -172,7 +183,7 @@
           What kind of place are we sizing solar for?
         </h1>
         <p class="text-sm sm:text-base text-slate-600 mt-1.5">
-          Tap a starting template below. You can easily add, remove, or adjust items on the next screen.
+          Tap a starting template below. On the next screen, you can edit the exact wattage, operating hours, and quantity of every item.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
@@ -225,7 +236,7 @@
                   Commercial
                 </span>
               </div>
-              <h2 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-amber-900">Shop / Clinic / Office</h2>
+              <h2 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-amber-900">Retail Shop / Clinic / Office</h2>
               <p class="text-xs sm:text-sm text-slate-600 mt-1">
                 Beverage/display cooler, POS/computers, internet, security/shop lights, ceiling fans or printer.
               </p>
@@ -260,7 +271,7 @@
     </section>
 
     <!-- ------------------------------------------------------- -->
-    <!-- STEP 2: CUSTOMIZE APPLIANCES (PLAIN ENGLISH)            -->
+    <!-- STEP 2: CUSTOMIZE APPLIANCES (EDITABLE WATTS & HOURS)   -->
     <!-- ------------------------------------------------------- -->
     <section id="step-2" class="wizard-step hidden space-y-6 no-print">
       <div class="flex items-center justify-between gap-3">
@@ -268,47 +279,240 @@
           <span>←</span>
           <span>Change Property Type</span>
         </button>
-        <span class="text-xs font-bold text-slate-500">Step 2 of 4 • Appliances</span>
+        <span class="text-xs font-bold text-slate-500">Step 2 of 4 • Appliances, Watts & Hours</span>
       </div>
 
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Adjust appliances & night-time needs</h1>
-          <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            Use <strong>+ / -</strong> to set quantities. Toggle <strong>"Runs at night"</strong> if the item should stay on when ZESA is off at night. Fridges, freezers, and pumps automatically get motor start-up protection.
-          </p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Fine-tune appliances, wattages & hours</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Edit each device's <strong>Watts (W)</strong>, <strong>Hours/Day</strong>, and <strong>Qty</strong> directly for accurate energy totals. Toggle <strong>Night</strong> for ZESA night backup or <strong>Surge</strong> for motors.
+            </p>
+          </div>
+          <div class="shrink-0 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-right">
+            <div class="text-[11px] text-amber-300 font-semibold">Total Daily Energy</div>
+            <div id="step2-total-wh-badge" class="text-base sm:text-lg font-extrabold">0 Wh/day (0.00 kWh)</div>
+          </div>
         </div>
 
         <!-- Add Custom Item Box -->
         <form onsubmit="addGuidedAppliance(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-5">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Add Another Appliance</label>
-            <input type="text" id="guide-app-name" required placeholder="e.g., Washing Machine, StarLink, Water Pump" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Add Another Device</label>
+            <input type="text" id="guide-app-name" required placeholder="e.g., Washing Machine, StarLink, Booster Pump" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-xs font-bold text-slate-700 mb-1">Power (Watts)</label>
-            <input type="number" id="guide-app-watts" required min="1" max="20000" placeholder="e.g., 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Wattage (W)</label>
+            <input type="number" id="guide-app-watts" required min="1" max="25000" step="1" placeholder="e.g., 150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-700 mb-1">Hours / Day</label>
-            <input type="number" id="guide-app-hours" required min="0.2" max="24" step="0.2" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input type="number" id="guide-app-hours" required min="0.1" max="24" step="0.5" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div class="sm:col-span-2">
             <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer">
-              + Add
+              + Add Device
             </button>
           </div>
         </form>
 
-        <!-- Appliance Cards List -->
+        <!-- Appliance Cards List (Editable Name, Watts, Hours, Qty, Night & Surge) -->
         <div id="guided-appliance-list" class="space-y-3">
           <!-- Populated dynamically -->
+        </div>
+
+        <!-- Bold Total Running Wattage Callout at End of Appliance Load Calculations -->
+        <div class="mt-4 p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">End of Load Calculations</div>
+            <div class="text-sm sm:text-base font-bold text-white">
+              Total Running Wattage: <strong id="step2-end-running-watts" class="font-extrabold text-amber-400 text-lg sm:text-xl">0 W</strong>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300">
+            Daily Energy: <strong id="step2-end-daily-wh" class="font-extrabold text-white">0 Wh/day</strong>
+          </div>
+        </div>
+
+        <!-- Bold Pre-Calculator Total Running Wattage Banner -->
+        <div class="mt-6 pt-6 border-t-2 border-slate-200 space-y-4">
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-900">
+              Current Total Running Wattage Before Calculator: <strong id="step2-precalc-running-watts" class="font-extrabold text-slate-950 text-base sm:text-lg">0 W</strong>
+            </span>
+            <span class="text-[11px] font-bold text-amber-900">Use the helper below to size an extra device</span>
+          </div>
+
+          <div id="industry-wattage-calc" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                Appliance &amp; Power Calculator
+              </span>
+              <h2 class="text-lg font-extrabold text-slate-900">Pick an Appliance Type or Calculate Watts from V, A &amp; PF</h2>
+              <p class="text-xs text-slate-600">
+                Choose a category and specific appliance to pre-fill typical specs, or select <strong>Not Applicable (N/A)</strong> for power factor on electronic gadgets and direct wattage calculations.
+              </p>
+            </div>
+            <div class="text-xs font-mono bg-slate-100 text-slate-800 px-3 py-2 rounded-xl border border-slate-200 self-start sm:self-auto">
+              <span class="font-bold text-amber-800">Active Formula:</span> <span id="iwc-formula-display">P = V × I × PF</span>
+            </div>
+          </div>
+
+          <!-- Step A: Appliance Category + Specific Appliance Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-amber-50/70 p-4 rounded-2xl border border-amber-200">
+            <div>
+              <label for="iwc-category-select" class="block text-xs font-extrabold text-slate-800 mb-1">
+                1. Appliance Type (Category)
+              </label>
+              <select id="iwc-category-select" onchange="handleWattageCategoryChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="tv">TV &amp; Entertainment</option>
+                <option value="fridge">Refrigeration</option>
+                <option value="pump">Borehole &amp; Water Pumps</option>
+                <option value="lighting">Lighting &amp; Networking</option>
+                <option value="gadgets" selected>Electronic Gadgets (Laptops, Phones, Chargers)</option>
+                <option value="kitchen">Kitchen &amp; Heating</option>
+                <option value="custom">Custom / Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="iwc-specific-select" class="block text-xs font-extrabold text-slate-800 mb-1">
+                2. Select Specific Appliance
+              </label>
+              <select id="iwc-specific-select" onchange="handleSpecificApplianceChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <!-- Populated dynamically from category -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Circuit Type Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="iwc-mode-single" onclick="setWattageCalcMode('single')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+              <div class="text-xs font-extrabold">Single-Phase AC</div>
+              <div class="text-[11px] opacity-80 mt-0.5">Standard 230V Zim home/shop</div>
+            </button>
+            <button type="button" id="iwc-mode-three" onclick="setWattageCalcMode('three')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+              <div class="text-xs font-extrabold">Three-Phase AC</div>
+              <div class="text-[11px] opacity-80 mt-0.5">400V line-to-line (√3 factor)</div>
+            </button>
+            <button type="button" id="iwc-mode-dc" onclick="setWattageCalcMode('dc')" class="p-3 rounded-xl border-2 text-left transition cursor-pointer">
+              <div class="text-xs font-extrabold">DC Circuit</div>
+              <div class="text-[11px] opacity-80 mt-0.5">48V / 24V / 12V battery &amp; solar</div>
+            </button>
+          </div>
+
+          <!-- Inputs Grid: Voltage, Current, Power Factor (with N/A option), Optional HP -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <!-- Voltage (V) -->
+            <div>
+              <label for="iwc-voltage" class="block text-xs font-bold text-slate-700 mb-1">Voltage (V)</label>
+              <input type="number" id="iwc-voltage" min="1" max="1000" step="0.1" value="230" oninput="calculateIndustryWattage()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button type="button" onclick="applyVoltagePreset(230)" class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-100 border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">230V</button>
+                <button type="button" onclick="applyVoltagePreset(400)" class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-100 border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">400V</button>
+                <button type="button" onclick="applyVoltagePreset(48)" class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-100 border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">48V</button>
+                <button type="button" onclick="applyVoltagePreset(24)" class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-100 border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">24V</button>
+                <button type="button" onclick="applyVoltagePreset(12)" class="px-2 py-0.5 rounded-md bg-white hover:bg-amber-100 border border-slate-200 text-[10px] font-bold text-slate-700 cursor-pointer">12V</button>
+              </div>
+            </div>
+
+            <!-- Current (A) -->
+            <div>
+              <label for="iwc-current" class="block text-xs font-bold text-slate-700 mb-1">Current / Amperage (A)</label>
+              <input type="number" id="iwc-current" min="0" max="2000" step="0.05" value="0.3" oninput="calculateIndustryWattage()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <p class="text-[10px] text-slate-500 mt-1.5">Measured or nameplate Amps</p>
+            </div>
+
+            <!-- Power Factor (PF) + N/A Option -->
+            <div id="iwc-pf-wrapper">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label for="iwc-pf-mode" class="block text-xs font-bold text-slate-700">Power Factor (PF)</label>
+                <span id="iwc-pf-status-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">PF Active</span>
+              </div>
+              <select id="iwc-pf-mode" onchange="handlePfModeChange()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="na">Not Applicable (N/A — Direct / Gadget / DC)</option>
+                <option value="0.95">0.95 (SMPS / Electronics / LED)</option>
+                <option value="0.90">0.90 (TV / Audio / Office)</option>
+                <option value="0.85" selected>0.85 (Standard Motor / Fridge)</option>
+                <option value="0.75">0.75 (Heavy Compressor / Pump)</option>
+                <option value="1.00">1.00 (Resistive Heater / Kettle)</option>
+                <option value="custom">Custom PF Value (0.10 – 1.00)</option>
+              </select>
+              <div id="iwc-custom-pf-row" class="hidden mt-1.5 flex items-center gap-1.5">
+                <span class="text-[10px] font-bold text-slate-600">Custom PF:</span>
+                <input type="number" id="iwc-pf" min="0.1" max="1" step="0.01" value="0.85" oninput="calculateIndustryWattage()" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-slate-900" />
+              </div>
+              <p id="iwc-pf-helper-text" class="text-[10px] text-slate-500 mt-1.5">Choose N/A for electronic gadgets or direct W</p>
+            </div>
+
+            <!-- Optional Horsepower (HP) Converter -->
+            <div>
+              <label for="iwc-hp" class="block text-xs font-bold text-slate-700 mb-1">Motor HP Helper (Optional)</label>
+              <select id="iwc-hp" onchange="applyHpToWatts()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="0" selected>-- Select HP to fill W --</option>
+                <option value="0.5">0.5 HP (~373 W shaft)</option>
+                <option value="0.75">0.75 HP (~560 W shaft)</option>
+                <option value="1.0">1.0 HP (~746 W shaft)</option>
+                <option value="1.5">1.5 HP (~1,119 W shaft)</option>
+                <option value="2.0">2.0 HP (~1,492 W shaft)</option>
+              </select>
+              <p class="text-[10px] text-slate-500 mt-1.5">1 HP = 746 W (adjusts electrical W by PF)</p>
+            </div>
+          </div>
+
+          <!-- Calculated Output & One-Click Add to Appliance List -->
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700">
+                <div class="text-[11px] font-semibold text-amber-300">Real Power (W)</div>
+                <div id="iwc-out-watts" class="text-2xl font-extrabold text-white mt-0.5">69 W</div>
+                <div id="iwc-out-formula-detail" class="text-[10px] text-slate-400 mt-0.5 font-mono">230V × 0.3A × 1.00 (PF N/A)</div>
+              </div>
+
+              <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700">
+                <div class="text-[11px] font-semibold text-sky-300">Apparent Power (VA)</div>
+                <div id="iwc-out-va" class="text-2xl font-extrabold text-white mt-0.5">69 VA</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Inverter VA rating reference</div>
+              </div>
+
+              <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700">
+                <div class="text-[11px] font-semibold text-rose-300">Est. Motor Surge (3x)</div>
+                <div id="iwc-out-surge" class="text-2xl font-extrabold text-white mt-0.5">207 W</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">If added as inductive load</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-2 border-t border-slate-800">
+              <div class="sm:col-span-5">
+                <label for="iwc-device-label" class="block text-[11px] font-bold text-slate-300 mb-1">Appliance Name</label>
+                <input type="text" id="iwc-device-label" value="Laptop (Standard)" class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="iwc-device-hours" class="block text-[11px] font-bold text-slate-300 mb-1">Hours / Day</label>
+                <input type="number" id="iwc-device-hours" min="0.1" max="24" step="0.5" value="6" class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm text-center focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              </div>
+              <div class="sm:col-span-2 flex items-center pb-1">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="iwc-device-night" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
+                  <span>Night Load</span>
+                </label>
+              </div>
+              <div class="sm:col-span-3">
+                <button type="button" onclick="addCalculatedWattageToAppliances()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+                  + Add Calculated Appliance to List
+                </button>
+              </div>
+            </div>
+          </div>
+          </div>
         </div>
 
         <!-- Desktop Continue Button -->
         <div class="hidden sm:flex items-center justify-between pt-4 border-t border-slate-100">
           <div class="text-sm text-slate-600">
-            Estimated System: <strong id="step2-inline-summary" class="text-slate-900">5kVA Inverter • 1 Lithium Battery</strong>
+            Total Running Wattage: <strong id="step2-footer-running-watts" class="font-extrabold text-slate-950">0 W</strong> • Live Estimate: <strong id="step2-inline-summary" class="font-extrabold text-slate-900">5kVA Inverter • 1 Lithium Battery</strong>
           </div>
           <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition cursor-pointer">
             <span>Next: Recommended System</span>
@@ -320,7 +524,7 @@
       <!-- Mobile Sticky Bottom Bar for Step 2 -->
       <div class="sm:hidden fixed bottom-0 inset-x-0 bg-slate-900 text-white px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-3 z-30">
         <div class="min-w-0">
-          <div class="text-[11px] text-amber-300 font-semibold">Live Estimate</div>
+          <div class="text-[11px] text-amber-300 font-semibold">Running: <strong id="step2-mobile-running-watts" class="font-extrabold text-white">0 W</strong></div>
           <div id="step2-mobile-summary" class="text-xs font-bold truncate">5kVA • 1 Battery</div>
         </div>
         <button onclick="goToStep(3)" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs cursor-pointer">
@@ -330,7 +534,7 @@
     </section>
 
     <!-- ------------------------------------------------------- -->
-    <!-- STEP 3: SYSTEM RECOMMENDATION & SIMPLE CHOICES          -->
+    <!-- STEP 3: SYSTEM RECOMMENDATION & ON-DEMAND BOS BoQ       -->
     <!-- ------------------------------------------------------- -->
     <section id="step-3" class="wizard-step hidden space-y-6 no-print">
       <div class="flex items-center justify-between gap-3">
@@ -338,17 +542,17 @@
           <span>←</span>
           <span>Back to Appliances</span>
         </button>
-        <span class="text-xs font-bold text-slate-500">Step 3 of 4 • System Recommendation</span>
+        <span class="text-xs font-bold text-slate-500">Step 3 of 4 • System Fit & Optional BOS</span>
       </div>
 
       <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
         <div>
           <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
-            Tailored for Zimbabwe Sun & ZESA Outages
+            Engineered for Zimbabwe Sun & ZESA Outages
           </span>
           <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Your Recommended Solar Setup</h1>
           <p class="text-xs sm:text-sm text-slate-600 mt-1">
-            Sized using 5.0 Peak Sun Hours (conservative Zimbabwe winter buffer) and a 1.25 system efficiency factor.
+            Total Running Wattage: <strong id="step3-total-running-watts" class="font-extrabold text-slate-950 text-base">0 W</strong> • Recommended Inverter Tier: <strong id="step3-recommended-tier" class="font-extrabold text-emerald-700 text-base">5kVA Hybrid</strong>. Sized using 5.0 Peak Sun Hours (conservative Zimbabwe winter buffer) and a 1.25 system loss factor.
           </p>
         </div>
 
@@ -373,7 +577,7 @@
                   <span class="font-bold text-sm">Gel / Lead-Acid (200Ah 12V)</span>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Lower Upfront Cost</span>
                 </div>
-                <p class="text-xs text-slate-600 mt-0.5">Lower initial price, but uses 50% depth of discharge and needs earlier replacement.</p>
+                <p class="text-xs text-slate-600 mt-0.5">Lower initial price, uses 50% depth of discharge and needs earlier replacement.</p>
               </button>
             </div>
           </div>
@@ -425,11 +629,91 @@
 
           <!-- Solar Panels Card -->
           <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Solar Panels (550W)</div>
+            <div id="rec-card-panel-heading" class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Solar Panels (550W Mono)</div>
             <div id="rec-card-panels" class="text-2xl font-extrabold text-slate-900 mt-1">6 Panels (3.30kWp)</div>
             <p id="rec-reason-panels" class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
               Even-numbered string sized for Zimbabwe sun to power daytime loads and recharge batteries.
             </p>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ON-DEMAND BOS & PROTECTION BoQ (HIDDEN UNLESS CALLED UP) -->
+        <!-- ======================================================= -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900">Balance of System (BOS) & Protection Gear</span>
+                <span id="bos-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+                  Quick Lump-Sum ($280)
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Covers mounting rails, clamps, PV/battery cables, DC/AC breakers, surge arrestors, changeover & earthing.
+              </p>
+            </div>
+
+            <button type="button" id="btn-toggle-bos-drawer" onclick="toggleBosDrawer()" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold shadow-sm transition cursor-pointer">
+              <span id="bos-drawer-btn-icon">📐</span>
+              <span id="bos-drawer-btn-text">Call Up Detailed BOS & Protection BoQ</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Detailed BOS BoQ Panel (Hidden by default!) -->
+          <div id="bos-boq-drawer" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <label class="font-bold text-slate-700 flex items-center gap-1.5">
+                  <span>Roof-to-Inverter Cable Run (m):</span>
+                  <input type="number" id="bos-cable-run" min="5" max="150" step="5" value="25" onchange="recalculateGuidedSystem()" class="w-16 px-2 py-1 rounded-lg border border-slate-300 font-bold text-slate-900 text-center" />
+                </label>
+                <span class="text-slate-400 hidden sm:inline">|</span>
+                <span class="text-slate-500">SAZ ZWS 767 / BS 7671 Protection Sizing</span>
+              </div>
+
+              <!-- Toggle whether to bill the itemized BoQ or keep the lump-sum estimate -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="addCustomBosLine()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100 transition cursor-pointer">
+                  + Add BOS Line
+                </button>
+                <button type="button" onclick="resetBosOverrides()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                  Reset Auto Qty &amp; Prices
+                </button>
+                <button type="button" id="btn-use-bos-lump" onclick="setUseDetailedBos(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">
+                  Use Lump-Sum
+                </button>
+                <button type="button" id="btn-use-bos-detailed" onclick="setUseDetailedBos(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer">
+                  Apply Detailed BoQ to Quote
+                </button>
+              </div>
+            </div>
+
+            <!-- Itemized BOS Hardware Table (Editable Qty & Unit Price with Live Recalculation) -->
+            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-800 text-white">
+                    <th class="py-2.5 px-3">BOS / Protection Item</th>
+                    <th class="py-2.5 px-3">Sizing Basis</th>
+                    <th class="py-2.5 px-3 text-center">Qty (Editable)</th>
+                    <th class="py-2.5 px-3 text-right">Unit $ (Editable)</th>
+                    <th class="py-2.5 px-3 text-right">Line Total ($)</th>
+                    <th class="py-2.5 px-2 text-center">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="bos-boq-tbody" class="divide-y divide-slate-100">
+                  <!-- Populated dynamically when called up -->
+                </tbody>
+                <tfoot>
+                  <tr class="bg-slate-50 font-extrabold text-slate-900 border-t border-slate-200">
+                    <td colspan="4" class="py-2.5 px-3 text-right">Recalculated Detailed BOS Subtotal:</td>
+                    <td class="py-2.5 px-3 text-right text-emerald-700" id="bos-detailed-total-cell">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -492,7 +776,7 @@
       <div id="printable-quote-card" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm print-card">
         <div class="flex flex-col sm:flex-row justify-between items-start gap-4 pb-5 border-b-2 border-slate-900">
           <div>
-            <h2 id="quote-brand-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">ZimSun Energy Solutions</h2>
+            <h2 id="quote-brand-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Novatek Energy Solutions</h2>
             <p class="text-xs text-slate-600 mt-0.5">Solar Sizing & Installation Quotation • Zimbabwe</p>
             <p class="text-xs font-semibold text-emerald-700 mt-0.5">WhatsApp / Phone: <span id="quote-brand-phone">+263 77 200 1234</span></p>
           </div>
@@ -511,54 +795,57 @@
           </div>
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
             <div class="font-bold uppercase text-emerald-700 text-[10px]">System Overview</div>
-            <div id="quote-sys-overview" class="text-xs font-semibold text-slate-800 mt-1 leading-relaxed">
-              5kVA Hybrid Inverter • 5.12kWh Battery • 3.30kWp Solar
+            <div id="quote-sys-overview" class="text-xs font-bold text-slate-900 mt-1">
+              5kVA Inverter • 1x 5.12kWh 48V LiFePO4 • 6x 550W Monocrystalline (3.30kWp)
             </div>
           </div>
         </div>
 
-        <!-- Bill of Quantities Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-900 text-white text-xs">
-                <th class="py-2.5 px-3 rounded-tl-lg">Item</th>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-2.5 px-3 rounded-tl-xl">Item</th>
                 <th class="py-2.5 px-3 text-center">Qty</th>
-                <th class="py-2.5 px-3 text-right">Unit (USD)</th>
-                <th class="py-2.5 px-3 text-right rounded-tr-lg">Total (USD)</th>
+                <th class="py-2.5 px-3 text-right">Unit ($)</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-xl">Total ($)</th>
               </tr>
             </thead>
             <tbody id="guided-quote-tbody" class="divide-y divide-slate-200">
-              <!-- Populated by JS -->
+              <!-- Populated dynamically -->
             </tbody>
           </table>
         </div>
 
-        <!-- Grand Total -->
-        <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <p class="text-xs text-slate-500 max-w-md">
-            Prices in USD. Includes mounting hardware, DC/AC protection, cables, and installation labor. Valid for 14 days.
-          </p>
-          <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-between sm:gap-6">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Total Quote</span>
-            <span id="guided-grand-total" class="text-xl sm:text-2xl font-extrabold text-white">$0.00</span>
+        <div class="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            Prices in USD • Includes recommended sizing & installation allowance.
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold uppercase text-slate-500">Total Package Estimate</div>
+            <div id="guided-grand-total" class="text-2xl font-extrabold text-emerald-700">$0.00</div>
           </div>
         </div>
       </div>
 
-      <!-- Action Buttons: WhatsApp, Print/PDF, Start New -->
+      <!-- Action Buttons: WhatsApp, Print/PDF, Save to Archive, Start New -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
         <button onclick="goToStep(1)" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
           ↺ Start Another Quote
         </button>
 
         <div class="flex flex-col sm:flex-row gap-3">
-          <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+          <button type="button" onclick="saveCurrentQuoteToArchive()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+            <span>🗂️</span>
+            <span>Save to Device Archive</span>
+          </button>
+
+          <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
             <span>🖨️</span>
             <span>Save / Print PDF</span>
           </button>
 
-          <button onclick="shareGuidedWhatsApp()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+          <button type="button" onclick="shareGuidedWhatsApp()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
             <span>💬</span>
             <span>Send via WhatsApp</span>
           </button>
@@ -569,56 +856,158 @@
   </main>
 
   <!-- ========================================================= -->
+  <!-- RIGHT-SIDE SLIDE-OVER QUOTATION ARCHIVE DRAWER            -->
+  <!-- ========================================================= -->
+  <div id="archive-drawer-backdrop" onclick="closeArchiveDrawer()" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs transition-opacity no-print"></div>
+  <aside id="archive-drawer" aria-label="Quotation Archive" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 flex flex-col no-print">
+    <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+      <div>
+        <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+          <span>🗂️</span>
+          <span>Saved Quotations Archive</span>
+        </h3>
+        <p class="text-xs text-slate-400">Stored locally on this device for instant reload & re-printing.</p>
+      </div>
+      <button type="button" onclick="closeArchiveDrawer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-xs">
+      <span class="text-amber-950 font-semibold">Saved as app records (not PDF/Word files).</span>
+      <button type="button" onclick="saveCurrentQuoteToArchive()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold shrink-0 cursor-pointer">
+        + Save Current
+      </button>
+    </div>
+
+    <div id="archive-list-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
   <!-- INSTALLER SETTINGS MODAL (SAVED TO LOCALSTORAGE)          -->
   <!-- ========================================================= -->
   <div id="guided-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto no-print">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
       <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-extrabold">Installer Settings & USD Price List</h3>
-          <p class="text-xs text-slate-400">Saved automatically on this device for your quotes.</p>
+          <h3 class="text-base sm:text-lg font-extrabold">Installer Settings & USD Price List</h3>
+          <p class="text-xs text-slate-400">Customize Novatek Energy Solutions branding, battery/panel specs, and pricing.</p>
         </div>
-        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">✕</button>
+        <button type="button" onclick="closeSettingsModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+          ✕
+        </button>
       </div>
 
-      <form onsubmit="saveGuidedSettings(event)" class="p-6 max-h-[78vh] overflow-y-auto space-y-5 text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Company Name</label>
-            <input type="text" id="cfg-company-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number</label>
-            <input type="text" id="cfg-company-phone" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Logo URL (Optional)</label>
-            <input type="url" id="cfg-company-logo" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-        </div>
-
+      <form id="guided-settings-form" onsubmit="saveGuidedSettings(event)" class="p-6 max-h-[78vh] overflow-y-auto space-y-5 text-sm">
+        <!-- Company Branding -->
         <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Inverter Prices (USD $)</h4>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div><label class="block text-[11px] font-semibold text-slate-600">1.5kVA ($)</label><input type="number" id="cfg-inv-1.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">3kVA ($)</label><input type="number" id="cfg-inv-3" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">3.5kVA ($)</label><input type="number" id="cfg-inv-3.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">5kVA ($)</label><input type="number" id="cfg-inv-5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">6kVA ($)</label><input type="number" id="cfg-inv-6" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">8kVA ($)</label><input type="number" id="cfg-inv-8" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">10kVA ($)</label><input type="number" id="cfg-inv-10" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600">12kVA ($)</label><input type="number" id="cfg-inv-12" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Batteries, 550W Panels, BOS & Labor (USD $)</h4>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Company Branding</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Lithium 5.12kWh 48V ($)</label><input type="number" id="cfg-bat-li" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Gel 200Ah 12V ($)</label><input type="number" id="cfg-bat-gel" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">550W Mono Panel ($)</label><input type="number" id="cfg-panel-550" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">BOS Protection & Mounts ($)</label><input type="number" id="cfg-bos" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Company Name</label>
+              <input type="text" id="cfg-company-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Phone</label>
+              <input type="text" id="cfg-company-phone" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Logo URL (Optional)</label>
+              <input type="url" id="cfg-company-logo" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Inverter Pricing -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Hybrid Inverter Prices (USD $)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div><label class="block font-semibold text-slate-600 mb-0.5">1.5 kVA ($)</label><input type="number" id="cfg-inv-1.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">3.0 kVA ($)</label><input type="number" id="cfg-inv-3" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">3.5 kVA ($)</label><input type="number" id="cfg-inv-3.5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">5.0 kVA ($)</label><input type="number" id="cfg-inv-5" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">6.0 kVA ($)</label><input type="number" id="cfg-inv-6" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">8.0 kVA ($)</label><input type="number" id="cfg-inv-8" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">10.0 kVA ($)</label><input type="number" id="cfg-inv-10" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">12.0 kVA ($)</label><input type="number" id="cfg-inv-12" required min="0" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+          </div>
+        </div>
+
+        <!-- Battery & Solar Panel Specs + Pricing -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Battery & Solar Panel Specifications & Pricing (USD $)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <!-- Battery Specs -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-900">Battery Specification</div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Battery Chemistry</label>
+                <select id="cfg-bat-type" onchange="handleSettingsBatteryTypeChange()" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                  <option value="lithium">Lithium (LiFePO4)</option>
+                  <option value="gel">Gel / Lead-Acid</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Voltage (V)</label>
+                  <input type="number" id="cfg-bat-voltage" required min="6" max="200" step="1" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Unit (kWh)</label>
+                  <input type="number" id="cfg-bat-kwh" required min="0.2" max="100" step="0.01" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">DoD (%)</label>
+                  <input type="number" id="cfg-bat-dod" required min="20" max="98" step="1" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Price per Battery Unit ($)</label>
+                <input type="number" id="cfg-bat-price" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+            </div>
+
+            <!-- Solar Panel Specs -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-900">Solar Panel Specification</div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Panel Technology</label>
+                <select id="cfg-panel-tech" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                  <option value="Monocrystalline">Monocrystalline</option>
+                  <option value="Polycrystalline (Non-Monocrystalline)">Polycrystalline (Non-Monocrystalline)</option>
+                  <option value="Bifacial Monocrystalline">Bifacial Monocrystalline</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Panel Wattage Output (Wp)</label>
+                <input type="number" id="cfg-panel-watts" required min="50" max="1200" step="5" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Price per Solar Panel ($)</label>
+                <input type="number" id="cfg-panel-price" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Quick BOS Base Kit ($)</label><input type="number" id="cfg-bos" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
             <div><label class="block text-xs font-semibold text-slate-600 mb-1">Installation Labor ($)</label><input type="number" id="cfg-labor" required min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          </div>
+        </div>
+
+        <!-- Detailed BOS Unit Prices -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-2">Detailed BOS BoQ Unit Prices (USD $)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div><label class="block font-semibold text-slate-600 mb-0.5">4.2m Alu Rail ($)</label><input type="number" id="cfg-bos-rail" required min="0" step="0.5" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">Mid/End Clamp ($)</label><input type="number" id="cfg-bos-clamp" required min="0" step="0.25" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">6mm² PV Cable /m ($)</label><input type="number" id="cfg-bos-pvcable" required min="0" step="0.1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">DC Combiner+SPD ($)</label><input type="number" id="cfg-bos-dcbox" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">Bat MCCB+Cable ($)</label><input type="number" id="cfg-bos-batkit" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">AC DB+SPD+Changeover ($)</label><input type="number" id="cfg-bos-acdb" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-0.5">Earth Spike+Conduit ($)</label><input type="number" id="cfg-bos-earth" required min="0" step="1" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300" /></div>
           </div>
         </div>
 
@@ -634,12 +1023,14 @@
   <!-- APPLICATION LOGIC                                         -->
   <!-- ========================================================= -->
   <script>
-    const STORAGE_KEY_SETTINGS = 'solarquote_guided_settings_v1';
+    const STORAGE_KEY_SETTINGS = 'novatek_solar_guided_settings_v3';
+    const STORAGE_KEY_APPLIANCES = 'novatek_solar_guided_appliances_v3';
+    const STORAGE_KEY_ARCHIVE = 'novatek_solar_guided_archive_v3';
     const INVERTER_TIERS = [1.5, 3, 3.5, 5, 6, 8, 10, 12];
 
     const DEFAULT_GUIDED_SETTINGS = {
       configuredByUser: false,
-      companyName: 'ZimSun Energy Solutions',
+      companyName: 'Novatek Energy Solutions',
       companyPhone: '+263 77 200 1234',
       companyLogo: '',
       inverterPrices: {
@@ -652,14 +1043,27 @@
         '10': 1450,
         '12': 1750
       },
-      lithium512Price: 1050,
-      gel200Price: 210,
-      panel550Price: 115,
+      batteryType: 'lithium',
+      batteryVoltage: 48,
+      batteryKwh: 5.12,
+      batteryDod: 85,
+      batteryUnitPrice: 1050,
+      panelTech: 'Monocrystalline',
+      panelWatts: 550,
+      panelUnitPrice: 115,
       bosKitPrice: 280,
-      laborPrice: 250
+      laborPrice: 250,
+      bosUnitPrices: {
+        rail42m: 22,
+        clamp: 2.5,
+        pvCablePerM: 2.2,
+        dcBoxSet: 85,
+        batProtKit: 65,
+        acDbSet: 95,
+        earthConduitKit: 45
+      }
     };
 
-    // Keywords that automatically trigger motor/compressor surge protection in the background
     const MOTOR_KEYWORDS = ['fridge', 'freezer', 'cooler', 'pump', 'borehole', 'aircon', 'ac', 'washing', 'compressor', 'grinder', 'drill'];
 
     function detectMotorSurge(name) {
@@ -683,7 +1087,7 @@
         { id: 105, name: 'Deep Freezer', watts: 200, qty: 1, hours: 10, night: true, isMotor: true },
         { id: 106, name: '0.75HP Borehole Pump', watts: 560, qty: 1, hours: 1.5, night: false, isMotor: true },
         { id: 107, name: 'Laptops & Chargers', watts: 65, qty: 2, hours: 6, night: true, isMotor: false },
-        { id: 108, name: 'Microwave Oven', watts: 1000, qty: 1, hours: 0.3, night: false, isMotor: false }
+        { id: 108, name: 'Microwave Oven', watts: 1000, qty: 1, hours: 0.5, night: false, isMotor: false }
       ],
       business: [
         { id: 201, name: 'Shop / Office LED Lights', watts: 18, qty: 8, hours: 10, night: false, isMotor: false },
@@ -694,12 +1098,74 @@
       scratch: []
     };
 
+    function loadSavedSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_GUIDED_SETTINGS));
+        const batType = raw.batteryType || DEFAULT_GUIDED_SETTINGS.batteryType;
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_GUIDED_SETTINGS)),
+          ...raw,
+          batteryType: batType,
+          batteryVoltage: raw.batteryVoltage || (batType === 'lithium' ? 48 : 12),
+          batteryKwh: raw.batteryKwh || (batType === 'lithium' ? 5.12 : 2.4),
+          batteryDod: raw.batteryDod || (batType === 'lithium' ? 85 : 50),
+          batteryUnitPrice: raw.batteryUnitPrice ?? (batType === 'lithium' ? 1050 : 210),
+          panelTech: raw.panelTech || DEFAULT_GUIDED_SETTINGS.panelTech,
+          panelWatts: raw.panelWatts || DEFAULT_GUIDED_SETTINGS.panelWatts,
+          panelUnitPrice: raw.panelUnitPrice ?? DEFAULT_GUIDED_SETTINGS.panelUnitPrice,
+          inverterPrices: { ...DEFAULT_GUIDED_SETTINGS.inverterPrices, ...(raw.inverterPrices || {}) },
+          bosUnitPrices: { ...DEFAULT_GUIDED_SETTINGS.bosUnitPrices, ...(raw.bosUnitPrices || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_GUIDED_SETTINGS));
+      }
+    }
+
+    function loadSavedAppliances() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_APPLIANCES));
+        if (Array.isArray(raw)) return raw;
+      } catch (e) {
+        // Fallback to default template
+      }
+      return JSON.parse(JSON.stringify(TEMPLATES.family_borehole));
+    }
+
+    function persistAppliances() {
+      localStorage.setItem(STORAGE_KEY_APPLIANCES, JSON.stringify(state.appliances));
+    }
+
+    function loadSavedArchive() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_ARCHIVE));
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistArchive() {
+      localStorage.setItem(STORAGE_KEY_ARCHIVE, JSON.stringify(state.archive));
+      updateArchiveBadge();
+    }
+
+    function updateArchiveBadge() {
+      const badge = document.getElementById('archive-count-badge');
+      if (badge) badge.textContent = String(state.archive.length);
+    }
+
+    let initialSettings = loadSavedSettings();
+
     let state = {
       step: 1,
-      settings: JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS)) || JSON.parse(JSON.stringify(DEFAULT_GUIDED_SETTINGS)),
-      appliances: JSON.parse(JSON.stringify(TEMPLATES.family_borehole)),
-      batteryType: 'lithium', // 'lithium' | 'gel'
-      autonomy: 1.0,          // 1.0 | 1.5
+      settings: initialSettings,
+      appliances: loadSavedAppliances(),
+      archive: loadSavedArchive(),
+      batteryType: initialSettings.batteryType,
+      autonomy: 1.0,
+      bosDrawerOpen: false,
+      useDetailedBos: false,
       computed: null,
       grandTotal: 0
     };
@@ -708,10 +1174,13 @@
       document.getElementById('quote-date-str').textContent = new Date().toLocaleDateString('en-GB', {
         day: '2-digit', month: 'short', year: 'numeric'
       });
-      document.getElementById('quote-ref').textContent = 'SG-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900);
+      document.getElementById('quote-ref').textContent = 'NV-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900);
 
       applyBrandHeader();
+      updateArchiveBadge();
+      renderArchiveList();
       renderApplianceCards();
+      calculateIndustryWattage();
       recalculateGuidedSystem();
       goToStep(1);
     });
@@ -793,19 +1262,20 @@
         ...item,
         isMotor: item.isMotor || detectMotorSurge(item.name)
       }));
+      persistAppliances();
       recalculateGuidedSystem();
       goToStep(2);
       const labelMap = {
         cottage: '2-Bed Starter Home',
         family_borehole: '3–4 Bed Home + Borehole',
-        business: 'Shop / Clinic / Office',
+        business: 'Retail Shop / Clinic / Office',
         scratch: 'Blank List'
       };
       showToast(`Loaded "${labelMap[key] || 'Template'}"`);
     }
 
     // =========================================================
-    // STEP 2: APPLIANCE CONTROLS
+    // STEP 2: APPLIANCE CONTROLS (EDITABLE WATTS & HOURS)
     // =========================================================
     function renderApplianceCards() {
       const container = document.getElementById('guided-appliance-list');
@@ -813,50 +1283,73 @@
         container.innerHTML = `
           <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50">
             <p class="text-sm font-semibold text-slate-700">No appliances in your list yet.</p>
-            <p class="text-xs text-slate-500 mt-1">Add an item above or jump to Step 1 to pick a starting template.</p>
+            <p class="text-xs text-slate-500 mt-1">Add a device above or jump to Step 1 to pick a starting template.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = state.appliances.map(item => {
-        const motorBadge = item.isMotor
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">⚡ Motor surge protected</span>`
-          : '';
+        const dailyWh = Math.round(item.watts * item.qty * item.hours);
+        const surgeBtnStyle = item.isMotor
+          ? 'bg-amber-100 text-amber-900 border-amber-300'
+          : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100';
 
         const nightBtnStyle = item.night
           ? 'bg-indigo-600 text-white border-indigo-600'
           : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100';
 
         return `
-          <div class="p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-sm sm:text-base text-slate-900">${escapeHtml(item.name)}</span>
-                ${motorBadge}
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">
-                ${item.watts}W each • ~${item.hours} hrs/day (${Math.round(item.watts * item.qty * item.hours).toLocaleString()} Wh/day)
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-3 hover:border-slate-300 transition shadow-xs">
+            <!-- Top Row: Editable Name + Daily Wh Total + Remove -->
+            <div class="flex items-center justify-between gap-3">
+              <input type="text" value="${escapeHtml(item.name)}" onchange="updateApplianceName(${item.id}, this.value)" aria-label="Appliance name" class="font-bold text-sm sm:text-base text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-amber-500 focus:outline-none px-1 py-0.5 flex-1 min-w-0" />
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                  ${dailyWh.toLocaleString()} Wh/day
+                </span>
+                <button type="button" onclick="deleteAppliance(${item.id})" title="Remove device" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  ✕
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
-              <!-- Night ZESA Toggle -->
-              <button type="button" onclick="toggleNight(${item.id})" class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${nightBtnStyle}">
-                ${item.night ? '🌙 Runs at Night: Yes' : '☀️ Daytime Only'}
-              </button>
+            <!-- Bottom Row: Editable Watts, Editable Hours, Qty Stepper, Night Toggle, Motor Surge Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Editable Watts Input -->
+                <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                  <span class="font-semibold text-slate-500">Watts:</span>
+                  <input type="number" min="1" max="25000" step="1" value="${item.watts}" onchange="updateApplianceWatts(${item.id}, this.value)" class="w-16 font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-1.5 py-0.5 text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <span class="text-slate-500 font-semibold">W</span>
+                </label>
 
-              <!-- + / - Quantity Stepper -->
-              <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 overflow-hidden">
-                <button type="button" onclick="changeQty(${item.id}, -1)" class="px-3 py-2 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">−</button>
-                <span class="px-3 py-1.5 text-sm font-extrabold text-slate-900 min-w-[2.2rem] text-center">${item.qty}</span>
-                <button type="button" onclick="changeQty(${item.id}, 1)" class="px-3 py-2 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">+</button>
+                <!-- Editable Hours/Day Input -->
+                <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs">
+                  <span class="font-semibold text-slate-500">Hours:</span>
+                  <input type="number" min="0.1" max="24" step="0.5" value="${item.hours}" onchange="updateApplianceHours(${item.id}, this.value)" class="w-14 font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-1.5 py-0.5 text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <span class="text-slate-500 font-semibold">hrs</span>
+                </label>
               </div>
 
-              <!-- Remove Item -->
-              <button type="button" onclick="deleteAppliance(${item.id})" title="Remove" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                ✕
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Motor Surge Toggle -->
+                <button type="button" onclick="toggleMotor(${item.id})" title="3x motor start-up surge protection" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${surgeBtnStyle}">
+                  ${item.isMotor ? '⚡ 3x Surge: On' : '⚡ Surge: Off'}
+                </button>
+
+                <!-- Night ZESA Toggle -->
+                <button type="button" onclick="toggleNight(${item.id})" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer ${nightBtnStyle}">
+                  ${item.night ? '🌙 Night: Yes' : '☀️ Day Only'}
+                </button>
+
+                <!-- + / - Quantity Stepper -->
+                <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 overflow-hidden">
+                  <button type="button" onclick="changeQty(${item.id}, -1)" class="px-2.5 py-1 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">−</button>
+                  <span class="px-2.5 py-1 text-xs font-extrabold text-slate-900 min-w-[1.8rem] text-center">${item.qty}</span>
+                  <button type="button" onclick="changeQty(${item.id}, 1)" class="px-2.5 py-1 font-extrabold text-slate-700 hover:bg-slate-200 transition cursor-pointer">+</button>
+                </div>
+              </div>
             </div>
           </div>
         `;
@@ -884,12 +1377,43 @@
         isMotor: detectMotorSurge(name)
       });
 
+      persistAppliances();
       nameEl.value = '';
       wattsEl.value = '';
       hoursEl.value = '4';
       renderApplianceCards();
       recalculateGuidedSystem();
       showToast(`Added "${name}"`);
+    }
+
+    function updateApplianceName(id, val) {
+      const item = state.appliances.find(a => a.id === id);
+      if (item && val.trim()) {
+        item.name = val.trim();
+        persistAppliances();
+      }
+    }
+
+    function updateApplianceWatts(id, val) {
+      const item = state.appliances.find(a => a.id === id);
+      const num = parseFloat(val);
+      if (item && !isNaN(num) && num > 0) {
+        item.watts = num;
+        persistAppliances();
+        renderApplianceCards();
+        recalculateGuidedSystem();
+      }
+    }
+
+    function updateApplianceHours(id, val) {
+      const item = state.appliances.find(a => a.id === id);
+      const num = parseFloat(val);
+      if (item && !isNaN(num) && num > 0 && num <= 24) {
+        item.hours = num;
+        persistAppliances();
+        renderApplianceCards();
+        recalculateGuidedSystem();
+      }
     }
 
     function changeQty(id, delta) {
@@ -901,6 +1425,7 @@
         return;
       }
       item.qty = nextQty;
+      persistAppliances();
       renderApplianceCards();
       recalculateGuidedSystem();
     }
@@ -909,27 +1434,534 @@
       const item = state.appliances.find(a => a.id === id);
       if (!item) return;
       item.night = !item.night;
+      persistAppliances();
+      renderApplianceCards();
+      recalculateGuidedSystem();
+    }
+
+    function toggleMotor(id) {
+      const item = state.appliances.find(a => a.id === id);
+      if (!item) return;
+      item.isMotor = !item.isMotor;
+      persistAppliances();
       renderApplianceCards();
       recalculateGuidedSystem();
     }
 
     function deleteAppliance(id) {
       state.appliances = state.appliances.filter(a => a.id !== id);
+      persistAppliances();
       renderApplianceCards();
       recalculateGuidedSystem();
     }
 
     // =========================================================
-    // STEP 3: SIZING ENGINE & SIMPLE PREFERENCE TOGGLES
+    // APPLIANCE TYPE SELECTOR + INDUSTRY WATTAGE CALCULATOR
+    // =========================================================
+    const APPLIANCE_CATALOG = {
+      tv: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: '0.90',
+        items: [
+          { label: '32"–43" LED/Smart TV', watts: 75, amps: 0.36, pfMode: '0.90', hours: 5, night: true, isMotor: false },
+          { label: '50"–65" Smart TV', watts: 130, amps: 0.63, pfMode: '0.90', hours: 5, night: true, isMotor: false },
+          { label: 'Soundbar / Home Theatre', watts: 60, amps: 0.29, pfMode: '0.90', hours: 4, night: true, isMotor: false },
+          { label: 'Decoder / Set-Top Box', watts: 20, amps: 0.10, pfMode: '0.90', hours: 8, night: true, isMotor: false },
+          { label: 'Custom TV/AV', watts: 85, amps: 0.41, pfMode: '0.90', hours: 5, night: true, isMotor: false }
+        ]
+      },
+      fridge: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: '0.75',
+        items: [
+          { label: 'Single-Door Upright Fridge', watts: 120, amps: 0.70, pfMode: '0.75', hours: 10, night: true, isMotor: true },
+          { label: 'Double-Door Fridge/Freezer', watts: 180, amps: 1.04, pfMode: '0.75', hours: 10, night: true, isMotor: true },
+          { label: 'Chest Deep Freezer', watts: 200, amps: 1.16, pfMode: '0.75', hours: 10, night: true, isMotor: true },
+          { label: 'Beverage Cooler', watts: 240, amps: 1.39, pfMode: '0.75', hours: 12, night: true, isMotor: true },
+          { label: 'Custom Fridge/Freezer', watts: 160, amps: 0.93, pfMode: '0.75', hours: 10, night: true, isMotor: true }
+        ]
+      },
+      pump: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: '0.75',
+        items: [
+          { label: '0.5HP Borehole Pump', watts: 373, amps: 2.16, pfMode: '0.75', hours: 1.5, night: false, isMotor: true },
+          { label: '0.75HP Borehole Pump', watts: 560, amps: 3.25, pfMode: '0.75', hours: 1.5, night: false, isMotor: true },
+          { label: '1.0HP Borehole Pump', watts: 746, amps: 4.32, pfMode: '0.75', hours: 1.5, night: false, isMotor: true },
+          { label: '1.5HP Booster/Transfer Pump', watts: 1119, amps: 6.49, pfMode: '0.75', hours: 1.0, night: false, isMotor: true },
+          { label: 'Custom Pump', watts: 560, amps: 3.25, pfMode: '0.75', hours: 1.5, night: false, isMotor: true }
+        ]
+      },
+      lighting: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: '0.95',
+        items: [
+          { label: 'LED Bulb / Tube', watts: 10, amps: 0.05, pfMode: '0.95', hours: 6, night: true, isMotor: false },
+          { label: 'Security Floodlight', watts: 50, amps: 0.23, pfMode: '0.95', hours: 10, night: true, isMotor: false },
+          { label: 'Wi-Fi Router / Fibre ONT', watts: 15, amps: 0.07, pfMode: '0.95', hours: 24, night: true, isMotor: false },
+          { label: 'CCTV DVR + Cameras', watts: 35, amps: 0.16, pfMode: '0.95', hours: 24, night: true, isMotor: false },
+          { label: 'Custom Lighting/Net', watts: 25, amps: 0.11, pfMode: '0.95', hours: 8, night: true, isMotor: false }
+        ]
+      },
+      gadgets: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: 'na',
+        items: [
+          { label: 'Laptop (Standard)', watts: 65, amps: 0.28, pfMode: 'na', hours: 6, night: true, isMotor: false },
+          { label: 'Gaming Laptop', watts: 150, amps: 0.65, pfMode: 'na', hours: 4, night: true, isMotor: false },
+          { label: 'Smartphone / Tablet Charger', watts: 20, amps: 0.09, pfMode: 'na', hours: 3, night: true, isMotor: false },
+          { label: 'Desktop PC + Monitor', watts: 180, amps: 0.78, pfMode: 'na', hours: 6, night: false, isMotor: false },
+          { label: 'Starlink / Router / ONT', watts: 60, amps: 0.26, pfMode: 'na', hours: 16, night: true, isMotor: false },
+          { label: 'Custom Gadget', watts: 45, amps: 0.20, pfMode: 'na', hours: 4, night: true, isMotor: false }
+        ]
+      },
+      kitchen: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: '1.00',
+        items: [
+          { label: 'Microwave Oven', watts: 1000, amps: 4.35, pfMode: '1.00', hours: 0.5, night: false, isMotor: false },
+          { label: 'Electric Kettle', watts: 1800, amps: 7.83, pfMode: '1.00', hours: 0.3, night: false, isMotor: false },
+          { label: 'Hotplate / Stove Burner', watts: 1200, amps: 5.22, pfMode: '1.00', hours: 1.0, night: false, isMotor: false },
+          { label: 'Geyser / Water Heater', watts: 2000, amps: 8.70, pfMode: '1.00', hours: 1.5, night: false, isMotor: false },
+          { label: 'Custom Kitchen/Heating', watts: 1000, amps: 4.35, pfMode: '1.00', hours: 0.5, night: false, isMotor: false }
+        ]
+      },
+      custom: {
+        defaultMode: 'single',
+        defaultVolts: 230,
+        defaultPfMode: 'na',
+        items: [
+          { label: 'Custom Appliance', watts: 100, amps: 0.43, pfMode: 'na', hours: 4, night: true, isMotor: false }
+        ]
+      }
+    };
+
+    let wattageCalcMode = 'single'; // 'single' | 'three' | 'dc'
+    let pfIsNotApplicable = true;
+    let lastCalculatedWatts = 65;
+
+    function populateSpecificApplianceDropdown(categoryKey, selectIndex = 0) {
+      const catObj = APPLIANCE_CATALOG[categoryKey] || APPLIANCE_CATALOG.gadgets;
+      const specSelect = document.getElementById('iwc-specific-select');
+      if (!specSelect) return;
+
+      specSelect.innerHTML = catObj.items.map((item, idx) =>
+        `<option value="${idx}" ${idx === selectIndex ? 'selected' : ''}>${escapeHtml(item.label)} (${item.watts}W)</option>`
+      ).join('');
+    }
+
+    function handleWattageCategoryChange() {
+      const catKey = document.getElementById('iwc-category-select').value;
+      populateSpecificApplianceDropdown(catKey, 0);
+      handleSpecificApplianceChange();
+    }
+
+    function handleSpecificApplianceChange() {
+      const catKey = document.getElementById('iwc-category-select').value;
+      const catObj = APPLIANCE_CATALOG[catKey] || APPLIANCE_CATALOG.gadgets;
+      const idx = parseInt(document.getElementById('iwc-specific-select').value, 10) || 0;
+      const item = catObj.items[idx] || catObj.items[0];
+
+      wattageCalcMode = catObj.defaultMode || 'single';
+      document.getElementById('iwc-voltage').value = String(catObj.defaultVolts || 230);
+      document.getElementById('iwc-current').value = String(item.amps);
+      document.getElementById('iwc-device-label').value = item.label;
+      document.getElementById('iwc-device-hours').value = String(item.hours);
+      document.getElementById('iwc-device-night').checked = Boolean(item.night);
+
+      const pfModeEl = document.getElementById('iwc-pf-mode');
+      pfModeEl.value = item.pfMode || 'na';
+      handlePfModeChange();
+    }
+
+    function handlePfModeChange() {
+      const pfMode = document.getElementById('iwc-pf-mode').value;
+      const customRow = document.getElementById('iwc-custom-pf-row');
+      const pfInput = document.getElementById('iwc-pf');
+      const badge = document.getElementById('iwc-pf-status-badge');
+      const helper = document.getElementById('iwc-pf-helper-text');
+
+      if (pfMode === 'na') {
+        pfIsNotApplicable = true;
+        customRow.classList.add('hidden');
+        pfInput.value = '1.00';
+        badge.textContent = 'N/A (1.00)';
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        helper.textContent = 'Power Factor set to N/A — calculates directly using V × I (or √3 × V × I).';
+      } else if (pfMode === 'custom') {
+        pfIsNotApplicable = false;
+        customRow.classList.remove('hidden');
+        badge.textContent = 'Custom PF';
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900';
+        helper.textContent = 'Enter a custom power factor between 0.10 and 1.00.';
+      } else {
+        pfIsNotApplicable = false;
+        customRow.classList.add('hidden');
+        pfInput.value = pfMode;
+        badge.textContent = `PF ${parseFloat(pfMode).toFixed(2)}`;
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800';
+        helper.textContent = `Using Power Factor ${parseFloat(pfMode).toFixed(2)}.`;
+      }
+
+      calculateIndustryWattage();
+    }
+
+    function setWattageCalcMode(mode) {
+      wattageCalcMode = mode;
+      const vInput = document.getElementById('iwc-voltage');
+
+      if (mode === 'single') {
+        if (!vInput.value || Number(vInput.value) === 400 || Number(vInput.value) <= 48) {
+          vInput.value = '230';
+        }
+      } else if (mode === 'three') {
+        vInput.value = '400';
+      } else if (mode === 'dc') {
+        if (Number(vInput.value) >= 100) {
+          vInput.value = '48';
+        }
+        document.getElementById('iwc-pf-mode').value = 'na';
+        handlePfModeChange();
+        return;
+      }
+
+      calculateIndustryWattage();
+    }
+
+    function applyVoltagePreset(volts) {
+      document.getElementById('iwc-voltage').value = String(volts);
+      if (volts === 400 && wattageCalcMode !== 'three') {
+        wattageCalcMode = 'three';
+      } else if (volts === 230 && wattageCalcMode === 'dc') {
+        wattageCalcMode = 'single';
+      } else if ((volts === 48 || volts === 24 || volts === 12) && wattageCalcMode !== 'dc') {
+        wattageCalcMode = 'dc';
+        document.getElementById('iwc-pf-mode').value = 'na';
+        handlePfModeChange();
+        return;
+      }
+      calculateIndustryWattage();
+    }
+
+    function applyHpToWatts() {
+      const hpSelect = document.getElementById('iwc-hp');
+      const hp = parseFloat(hpSelect.value) || 0;
+      if (hp <= 0) return;
+
+      const v = Math.max(1, parseFloat(document.getElementById('iwc-voltage').value) || 230);
+      const pfMode = document.getElementById('iwc-pf-mode').value;
+      if (pfMode === 'na' || wattageCalcMode === 'dc') {
+        document.getElementById('iwc-pf-mode').value = '0.75';
+        handlePfModeChange();
+      }
+      const pfRaw = parseFloat(document.getElementById('iwc-pf').value);
+      const pf = wattageCalcMode === 'dc' ? 1.0 : Math.min(1, Math.max(0.1, isNaN(pfRaw) ? 0.75 : pfRaw));
+
+      // Mechanical shaft power: 1 HP = 746 W; divide by PF/efficiency factor for electrical input power
+      const mechanicalWatts = hp * 746;
+      const electricalWatts = wattageCalcMode === 'dc' ? mechanicalWatts : mechanicalWatts / pf;
+
+      // Back-calculate corresponding Amperage for the active circuit mode and display
+      let impliedAmps = 0;
+      if (wattageCalcMode === 'dc') {
+        impliedAmps = electricalWatts / v;
+      } else if (wattageCalcMode === 'three') {
+        impliedAmps = electricalWatts / (Math.sqrt(3) * v * pf);
+      } else {
+        impliedAmps = electricalWatts / (v * pf);
+      }
+
+      document.getElementById('iwc-current').value = impliedAmps.toFixed(2);
+      if (!document.getElementById('iwc-device-label').value || document.getElementById('iwc-device-label').value === 'Calculated Appliance') {
+        document.getElementById('iwc-device-label').value = `${hp} HP Motor Load`;
+      }
+      hpSelect.value = '0';
+      calculateIndustryWattage();
+    }
+
+    function calculateIndustryWattage() {
+      const btnSingle = document.getElementById('iwc-mode-single');
+      const btnThree = document.getElementById('iwc-mode-three');
+      const btnDc = document.getElementById('iwc-mode-dc');
+      const pfWrapper = document.getElementById('iwc-pf-wrapper');
+
+      const activeStyle = 'p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-slate-950 text-left transition cursor-pointer shadow-xs';
+      const inactiveStyle = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer';
+
+      if (btnSingle) btnSingle.className = wattageCalcMode === 'single' ? activeStyle : inactiveStyle;
+      if (btnThree) btnThree.className = wattageCalcMode === 'three' ? activeStyle : inactiveStyle;
+      if (btnDc) btnDc.className = wattageCalcMode === 'dc' ? activeStyle : inactiveStyle;
+
+      const v = Math.max(0, parseFloat(document.getElementById('iwc-voltage').value) || 0);
+      const i = Math.max(0, parseFloat(document.getElementById('iwc-current').value) || 0);
+      const pfMode = document.getElementById('iwc-pf-mode')?.value || 'na';
+      const isNa = pfIsNotApplicable || pfMode === 'na' || wattageCalcMode === 'dc';
+
+      let pf = 1.0;
+      if (!isNa) {
+        const rawPf = parseFloat(document.getElementById('iwc-pf').value);
+        pf = isNaN(rawPf) ? 0.85 : Math.min(1, Math.max(0.1, rawPf));
+      }
+
+      if (pfWrapper) {
+        if (wattageCalcMode === 'dc') {
+          pfWrapper.classList.add('opacity-75');
+        } else {
+          pfWrapper.classList.remove('opacity-75');
+        }
+      }
+
+      let realWatts = 0;
+      let apparentVa = 0;
+      let formulaLabel = '';
+      let breakdownText = '';
+
+      if (wattageCalcMode === 'dc') {
+        realWatts = v * i;
+        apparentVa = realWatts;
+        formulaLabel = 'P = V × I (DC, PF N/A)';
+        breakdownText = `${v}V × ${i}A (PF N/A)`;
+      } else if (wattageCalcMode === 'three') {
+        const sqrt3 = Math.sqrt(3);
+        apparentVa = sqrt3 * v * i;
+        realWatts = isNa ? apparentVa : apparentVa * pf;
+        formulaLabel = isNa ? 'P = √3 × V_LL × I (PF N/A)' : 'P = √3 × V_LL × I × PF';
+        breakdownText = isNa
+          ? `1.732 × ${v}V × ${i}A (PF N/A)`
+          : `1.732 × ${v}V × ${i}A × ${pf.toFixed(2)}`;
+      } else {
+        apparentVa = v * i;
+        realWatts = isNa ? apparentVa : apparentVa * pf;
+        formulaLabel = isNa ? 'P = V × I (PF N/A)' : 'P = V × I × PF';
+        breakdownText = isNa ? `${v}V × ${i}A (PF N/A)` : `${v}V × ${i}A × ${pf.toFixed(2)}`;
+      }
+
+      const roundedWatts = Math.max(1, Math.round(realWatts));
+      const roundedVa = Math.round(apparentVa);
+      const estSurgeWatts = Math.round(roundedWatts * 3);
+      lastCalculatedWatts = roundedWatts;
+
+      document.getElementById('iwc-formula-display').textContent = formulaLabel;
+      document.getElementById('iwc-out-watts').textContent = `${roundedWatts.toLocaleString()} W`;
+      document.getElementById('iwc-out-formula-detail').textContent = breakdownText;
+      document.getElementById('iwc-out-va').textContent = `${roundedVa.toLocaleString()} VA`;
+      document.getElementById('iwc-out-surge').textContent = `${estSurgeWatts.toLocaleString()} W`;
+    }
+
+    function addCalculatedWattageToAppliances() {
+      const labelInput = document.getElementById('iwc-device-label');
+      const hoursInput = document.getElementById('iwc-device-hours');
+      const nightInput = document.getElementById('iwc-device-night');
+      const catKey = document.getElementById('iwc-category-select')?.value || 'custom';
+
+      const name = (labelInput.value || '').trim() || 'Calculated Appliance';
+      const hours = Math.min(24, Math.max(0.1, parseFloat(hoursInput.value) || 1));
+      const night = Boolean(nightInput.checked);
+      const watts = Math.max(1, Math.round(lastCalculatedWatts));
+      const isMotor = catKey === 'pump' || catKey === 'fridge' || detectMotorSurge(name);
+
+      state.appliances.push({
+        id: Date.now(),
+        name,
+        watts,
+        qty: 1,
+        hours,
+        night,
+        isMotor
+      });
+
+      persistAppliances();
+      renderApplianceCards();
+      recalculateGuidedSystem();
+      showToast(`Added "${name}" (${watts} W) to appliance list`);
+    }
+
+    // =========================================================
+    // STEP 3: SIZING ENGINE & ON-DEMAND BOS BoQ
     // =========================================================
     function setBatteryType(type) {
       state.batteryType = type;
+      state.settings.batteryType = type;
+      state.settings.batteryVoltage = type === 'lithium' ? 48 : 12;
+      state.settings.batteryKwh = type === 'lithium' ? 5.12 : 2.4;
+      state.settings.batteryDod = type === 'lithium' ? 85 : 50;
+      state.settings.batteryUnitPrice = type === 'lithium' ? 1050 : 210;
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings));
       recalculateGuidedSystem();
     }
 
     function setAutonomy(mult) {
       state.autonomy = mult;
       recalculateGuidedSystem();
+    }
+
+    function toggleBosDrawer() {
+      state.bosDrawerOpen = !state.bosDrawerOpen;
+      const drawer = document.getElementById('bos-boq-drawer');
+      const btnText = document.getElementById('bos-drawer-btn-text');
+      if (state.bosDrawerOpen) {
+        drawer.classList.remove('hidden');
+        btnText.textContent = 'Hide Detailed BOS BoQ';
+      } else {
+        drawer.classList.add('hidden');
+        btnText.textContent = 'Call Up Detailed BOS & Protection BoQ';
+      }
+    }
+
+    function setUseDetailedBos(flag) {
+      state.useDetailedBos = flag;
+      recalculateGuidedSystem();
+      showToast(flag ? 'Detailed BOS BoQ applied to quotation' : 'Switched back to Quick BOS Lump-Sum');
+    }
+
+    // Tracks manual Qty / Unit Price edits & custom BOS rows while keeping auto-sizing intact unless overridden
+    let bosCustomOverrides = {}; // id -> { qty?, unit? }
+    let bosDeletedIds = {}; // id -> true
+    let bosCustomRows = []; // [{ id, name, basis, qty, unit }]
+
+    function resetBosOverrides() {
+      bosCustomOverrides = {};
+      bosDeletedIds = {};
+      bosCustomRows = [];
+      recalculateGuidedSystem();
+      showToast('Reset BOS quantities and unit prices to defaults');
+    }
+
+    function addCustomBosLine() {
+      bosCustomRows.push({
+        id: 'bos_custom_' + Date.now(),
+        name: 'Custom BOS / Protection Item',
+        basis: 'Manual entry',
+        qty: 1,
+        unit: 25
+      });
+      recalculateGuidedSystem();
+      showToast('Added custom BOS line — edit Qty and Unit ($) below');
+    }
+
+    function updateBosItemField(rowId, field, rawVal) {
+      const num = Math.max(0, parseFloat(rawVal) || 0);
+      const customIdx = bosCustomRows.findIndex(r => r.id === rowId);
+      if (customIdx !== -1) {
+        bosCustomRows[customIdx][field] = field === 'qty' ? Math.max(0, Math.round(num)) : Number(num.toFixed(2));
+      } else {
+        if (!bosCustomOverrides[rowId]) bosCustomOverrides[rowId] = {};
+        bosCustomOverrides[rowId][field] = field === 'qty' ? Math.max(0, Math.round(num)) : Number(num.toFixed(2));
+      }
+      recalculateGuidedSystem();
+    }
+
+    function deleteBosRow(rowId) {
+      const customIdx = bosCustomRows.findIndex(r => r.id === rowId);
+      if (customIdx !== -1) {
+        bosCustomRows.splice(customIdx, 1);
+      } else {
+        bosDeletedIds[rowId] = true;
+      }
+      recalculateGuidedSystem();
+    }
+
+    function computeDetailedBosItems(invKva, panelCount, batCount) {
+      const u = state.settings.bosUnitPrices;
+      const cableRunM = Math.max(5, parseInt(document.getElementById('bos-cable-run')?.value, 10) || 25);
+
+      // Determine PV string count (roughly 1 string up to 8 panels, 2 strings for 10+)
+      const strings = panelCount === 0 ? 0 : (panelCount >= 10 ? 2 : 1);
+
+      // 1. Aluminum Mounting Rails (4.2m lengths: 2 rails per panel row, ~1.15m width per panel)
+      const railQty = panelCount > 0 ? Math.max(2, Math.ceil((panelCount * 1.15 * 2) / 4.2)) : 0;
+
+      // 2. Mid & End Clamps
+      const midClamps = panelCount > strings ? (panelCount - strings) * 2 : 0;
+      const endClamps = strings * 4;
+      const totalClamps = midClamps + endClamps;
+
+      // 3. 6mm2 Twin PV Solar Cable (meters)
+      const pvCableMeters = strings > 0 ? cableRunM * strings : 0;
+
+      // 4. DC Combiner Box + 1000V DC SPD + DC MCBs (per string)
+      const dcBoxQty = strings;
+
+      // 5. Battery DC MCCB / Fuse Switch + Heavy Battery Cable Kit (sized by inverter DC current)
+      const batAmpRating = invKva >= 8 ? '200A' : (invKva >= 5 ? '125A' : '100A');
+      const batCableSize = invKva >= 8 ? '50mm²' : '35mm²';
+      const batKitQty = 1;
+
+      // 6. AC DB Box + AC Surge Arrester + AC Breakers + Manual Changeover (SAZ ZWS 767)
+      const acBreakerRating = invKva >= 8 ? '63A' : (invKva >= 5 ? '40A' : '32A');
+      const acDbQty = 1;
+
+      // 7. Copper Earth Spike (1.5m) + 16mm2 Earth Wire + PVC Conduit & Saddles
+      const earthKitQty = 1;
+
+      const baseRows = [
+        {
+          id: 'bos_rails',
+          name: '4.2m Anodized Aluminum Solar Mounting Rail',
+          basis: `${panelCount} panels (${strings} row${strings > 1 ? 's' : ''})`,
+          qty: railQty,
+          unit: Number(u.rail42m)
+        },
+        {
+          id: 'bos_clamps',
+          name: 'Aluminum Mid & End Panel Clamps + SS Bolts',
+          basis: `${midClamps} mid + ${endClamps} end`,
+          qty: totalClamps,
+          unit: Number(u.clamp)
+        },
+        {
+          id: 'bos_pvcable',
+          name: '6mm² UV-Resistant Twin PV Solar Cable (Red/Black)',
+          basis: `${cableRunM}m run × ${strings} string${strings > 1 ? 's' : ''}`,
+          qty: pvCableMeters,
+          unit: Number(u.pvCablePerM)
+        },
+        {
+          id: 'bos_dcbox',
+          name: 'PV DC Combiner Box + 1000V DC SPD + 20A DC MCB',
+          basis: `${strings} PV string protection`,
+          qty: dcBoxQty,
+          unit: Number(u.dcBoxSet)
+        },
+        {
+          id: 'bos_batkit',
+          name: `${batAmpRating} Battery DC MCCB Breaker + ${batCableSize} Battery Cable Kit`,
+          basis: `${invKva}kVA DC bus protection`,
+          qty: batKitQty,
+          unit: Number(u.batProtKit)
+        },
+        {
+          id: 'bos_acdb',
+          name: `AC Distribution Box + AC SPD + ${acBreakerRating} MCBs + Changeover Switch`,
+          basis: 'SAZ ZWS 767 AC isolation',
+          qty: acDbQty,
+          unit: Number(u.acDbSet)
+        },
+        {
+          id: 'bos_earth',
+          name: '1.5m Copper Earth Spike + 16mm² Earth Cable + PVC Conduit Kit',
+          basis: 'Array & frame earthing',
+          qty: earthKitQty,
+          unit: Number(u.earthConduitKit)
+        }
+      ].filter(item => !bosDeletedIds[item.id] && (item.qty > 0 || bosCustomOverrides[item.id] !== undefined));
+
+      const appliedRows = baseRows.map(item => {
+        const ov = bosCustomOverrides[item.id] || {};
+        return {
+          ...item,
+          qty: ov.qty !== undefined ? ov.qty : item.qty,
+          unit: ov.unit !== undefined ? ov.unit : item.unit
+        };
+      });
+
+      return [...appliedRows, ...bosCustomRows];
     }
 
     function recalculateGuidedSystem() {
@@ -976,49 +2008,58 @@
         }
       });
 
-      motors.sort((a, b) => b - a);
-      motors.forEach((mw, i) => {
-        peakSurgeW += i === 0 ? mw * 3.0 : mw * 1.5;
+      // Step A: Recommended Inverter Tier (kVA)
+      const sortedMotors = [...motors].sort((a, b) => b - a);
+      let surgeTotal = peakSurgeW;
+      sortedMotors.forEach((mw, idx) => {
+        surgeTotal += idx === 0 ? mw * 3.0 : mw * 1.5;
       });
-
-      // Inverter tier selection
-      const kvaRun = (runningW * 1.25) / 1000 / 0.8;
-      const kvaSurge = (peakSurgeW / 1.8) / 1000;
-      const reqKva = Math.max(kvaRun, kvaSurge, 1.5);
+      const requiredKva = Math.max((runningW * 1.25) / 1000 / 0.8, surgeTotal / 1.8 / 1000, 1.5);
       let invKva = INVERTER_TIERS[INVERTER_TIERS.length - 1];
-      for (const t of INVERTER_TIERS) {
-        if (t >= reqKva) {
-          invKva = t;
+      for (const tier of INVERTER_TIERS) {
+        if (tier >= requiredKva) {
+          invKva = tier;
           break;
         }
       }
 
-      // Battery sizing
+      // Battery sizing using configured voltage, unit kWh, and DoD (%)
+      const s = state.settings;
       const usableWh = Math.max(nightWh, totalDailyWh * 0.45) * state.autonomy;
+      const unitKwh = Math.max(0.2, Number(s.batteryKwh) || (state.batteryType === 'lithium' ? 5.12 : 2.4));
+      const unitWh = unitKwh * 1000;
+      const batVolts = Math.max(6, Number(s.batteryVoltage) || (state.batteryType === 'lithium' ? 48 : 12));
+      const dodFraction = Math.min(0.98, Math.max(0.2, (Number(s.batteryDod) || (state.batteryType === 'lithium' ? 85 : 50)) / 100));
+
       let batCount = 1;
       let batKwh = 0;
       let batLabel = '';
 
       if (state.batteryType === 'lithium') {
-        const dod = 0.85;
-        batCount = Math.max(1, Math.ceil((usableWh / dod) / 5120));
-        batKwh = batCount * 5.12;
-        batLabel = `${batCount}x 5.12kWh Lithium (${batKwh.toFixed(2)}kWh)`;
+        batCount = Math.max(1, Math.ceil((usableWh / dodFraction) / unitWh));
+        batKwh = Number((batCount * unitKwh).toFixed(2));
+        batLabel = `${batCount}x ${unitKwh}kWh ${batVolts}V LiFePO4 (${batKwh.toFixed(2)}kWh)`;
       } else {
-        const dod = 0.50;
-        const rawGel = Math.max(2, Math.ceil((usableWh / dod) / 2400));
-        const mult = invKva >= 5 ? 4 : 2;
+        const rawGel = Math.max(1, Math.ceil((usableWh / dodFraction) / unitWh));
+        const mult = batVolts < 48 ? Math.max(1, Math.round((invKva >= 5 ? 48 : 24) / batVolts)) : 1;
         batCount = Math.ceil(rawGel / mult) * mult;
-        batKwh = batCount * 2.4;
-        batLabel = `${batCount}x 200Ah Gel (${batKwh.toFixed(1)}kWh)`;
+        batKwh = Number((batCount * unitKwh).toFixed(2));
+        batLabel = `${batCount}x ${unitKwh}kWh ${batVolts}V Gel (${batKwh.toFixed(1)}kWh)`;
       }
 
-      // 550W Solar Panels (5.0 PSH Zimbabwe winter buffer * 1.25 loss factor, rounded to even number)
-      const panelWatts = 550;
+      // Solar Panels using configured Wp & technology (5.0 PSH Zimbabwe winter buffer * 1.25 loss factor, rounded to even number)
+      const panelWatts = Math.max(50, Number(s.panelWatts) || 550);
+      const panelTech = s.panelTech || 'Monocrystalline';
       const reqArrayW = (totalDailyWh * 1.25) / 5.0;
       let rawPanels = Math.ceil(reqArrayW / panelWatts);
       let panelCount = totalDailyWh > 0 ? Math.max(2, rawPanels % 2 === 0 ? rawPanels : rawPanels + 1) : 0;
       const totalKwp = (panelCount * panelWatts) / 1000;
+
+      // BOS Calculations (both Quick Lump-Sum and Detailed BoQ)
+      const scale = invKva >= 8 ? 1.45 : (invKva >= 5 ? 1.0 : 0.8);
+      const bosLumpSum = Math.round(s.bosKitPrice * scale);
+      const bosDetailedItems = computeDetailedBosItems(invKva, panelCount, batCount);
+      const bosDetailedTotal = Number(bosDetailedItems.reduce((acc, row) => acc + (Number(row.qty) || 0) * (Number(row.unit) || 0), 0).toFixed(2));
 
       state.computed = {
         totalDailyWh,
@@ -1028,30 +2069,89 @@
         invKva,
         batCount,
         batKwh,
+        batVolts,
+        batDodPct: Math.round(dodFraction * 100),
         batLabel,
         panelCount,
         panelWatts,
-        totalKwp
+        panelTech,
+        totalKwp,
+        bosLumpSum,
+        bosDetailedItems,
+        bosDetailedTotal
       };
 
-      // Update Step 2 live bar
+      // Update Step 2 live & bold running wattage readouts
+      const runningWattsFormatted = `${Math.round(runningW).toLocaleString()} W`;
+      const dailyWhFormatted = `${Math.round(totalDailyWh).toLocaleString()} Wh/day`;
+      document.getElementById('step2-total-wh-badge').textContent =
+        `${Math.round(totalDailyWh).toLocaleString()} Wh/day (${(totalDailyWh / 1000).toFixed(2)} kWh)`;
+      document.getElementById('step2-end-running-watts').textContent = runningWattsFormatted;
+      document.getElementById('step2-end-daily-wh').textContent = dailyWhFormatted;
+      document.getElementById('step2-precalc-running-watts').textContent = runningWattsFormatted;
+      document.getElementById('step2-footer-running-watts').textContent = runningWattsFormatted;
+      document.getElementById('step2-mobile-running-watts').textContent = runningWattsFormatted;
+
       const shortSummary = `${invKva}kVA • ${batCount} ${state.batteryType === 'lithium' ? 'Lithium' : 'Gel'} • ${panelCount} Panels`;
       document.getElementById('step2-inline-summary').textContent = shortSummary;
       document.getElementById('step2-mobile-summary').textContent = shortSummary;
 
-      // Update Step 3 Cards & Plain-English Explanations
+      // Update Step 3 Bold Running Wattage & System Size Banner + Cards
+      document.getElementById('step3-total-running-watts').textContent = runningWattsFormatted;
+      document.getElementById('step3-recommended-tier').textContent = `${invKva}kVA Hybrid`;
       document.getElementById('rec-card-inverter').textContent = `${invKva}kVA Hybrid`;
       document.getElementById('rec-reason-inverter').textContent = motors.length > 0
-        ? `Sized for ${Math.round(runningW)}W running load plus motor start-up surge up to ${Math.round(peakSurgeW)}W.`
-        : `Sized comfortably for ${Math.round(runningW)}W running load with room for future growth.`;
+        ? `Sized for ${runningWattsFormatted} running load plus motor start-up surge up to ${Math.round(peakSurgeW)}W.`
+        : `Sized comfortably for ${runningWattsFormatted} running load with room for future growth.`;
 
       document.getElementById('rec-card-battery').textContent = batLabel;
       document.getElementById('rec-reason-battery').textContent = state.batteryType === 'lithium'
-        ? `Uses 85% safe depth of discharge to power ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`
-        : `Uses 50% safe depth of discharge to deliver ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`;
+        ? `Uses ${Math.round(dodFraction * 100)}% safe DoD (${batVolts}V, ${unitKwh}kWh/unit) to power ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`
+        : `Uses ${Math.round(dodFraction * 100)}% safe DoD (${batVolts}V, ${unitKwh}kWh/unit) to deliver ~${(usableWh / 1000).toFixed(1)}kWh of backup energy.`;
 
+      document.getElementById('rec-card-panel-heading').textContent = `Solar Panels (${panelWatts}W ${panelTech})`;
       document.getElementById('rec-card-panels').textContent = `${panelCount} Panels (${totalKwp.toFixed(2)}kWp)`;
-      document.getElementById('rec-reason-panels').textContent = `Even string of 550W panels sized for ${(totalDailyWh / 1000).toFixed(1)}kWh/day using 5.0 sun hours & 1.25 loss factor.`;
+      document.getElementById('rec-reason-panels').textContent = `Even string of ${panelWatts}W ${panelTech} panels sized for ${(totalDailyWh / 1000).toFixed(1)}kWh/day using 5.0 sun hours & 1.25 loss factor.`;
+
+      // Update BOS Badge & Detailed Drawer Table
+      const bosBadge = document.getElementById('bos-mode-badge');
+      const btnLump = document.getElementById('btn-use-bos-lump');
+      const btnDet = document.getElementById('btn-use-bos-detailed');
+
+      if (state.useDetailedBos) {
+        bosBadge.textContent = `Detailed BoQ Applied ($${bosDetailedTotal.toFixed(2)})`;
+        bosBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        btnDet.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-600 bg-emerald-600 text-white cursor-pointer';
+        btnLump.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+      } else {
+        bosBadge.textContent = `Quick Lump-Sum ($${bosLumpSum})`;
+        bosBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700';
+        btnLump.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-900 bg-slate-900 text-white cursor-pointer';
+        btnDet.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer';
+      }
+
+      document.getElementById('bos-boq-tbody').innerHTML = bosDetailedItems.map(row => {
+        const safeQty = Number(row.qty) || 0;
+        const safeUnit = Number(row.unit) || 0;
+        const lineTot = Number((safeQty * safeUnit).toFixed(2));
+        return `
+          <tr>
+            <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(row.name)}</td>
+            <td class="py-2 px-3 text-slate-500">${escapeHtml(row.basis)}</td>
+            <td class="py-2 px-3 text-center">
+              <input type="number" min="0" max="5000" step="1" value="${safeQty}" onchange="updateBosItemField('${row.id}', 'qty', this.value)" aria-label="Quantity for ${escapeHtml(row.name)}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-center font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </td>
+            <td class="py-2 px-3 text-right">
+              <input type="number" min="0" max="100000" step="0.5" value="${safeUnit}" onchange="updateBosItemField('${row.id}', 'unit', this.value)" aria-label="Unit price for ${escapeHtml(row.name)}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-right font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </td>
+            <td class="py-2 px-3 text-right font-extrabold text-slate-900">$${lineTot.toFixed(2)}</td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="deleteBosRow('${row.id}')" title="Remove BOS item" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('bos-detailed-total-cell').textContent = `$${bosDetailedTotal.toFixed(2)}`;
 
       renderGuidedQuote();
     }
@@ -1072,22 +2172,57 @@
       if (!c) return;
 
       const invPrice = Number(s.inverterPrices[String(c.invKva)] || 620);
-      const batPrice = state.batteryType === 'lithium' ? Number(s.lithium512Price) : Number(s.gel200Price);
+      const batPrice = Number(s.batteryUnitPrice ?? (state.batteryType === 'lithium' ? 1050 : 210));
       const batDesc = state.batteryType === 'lithium'
-        ? 'Lithium LiFePO4 5.12kWh 48V Wall Battery'
-        : 'Deep Cycle Gel 200Ah 12V Battery';
-      const panelPrice = Number(s.panel550Price);
+        ? `Lithium LiFePO4 ${c.batVolts}V ${s.batteryKwh}kWh Battery`
+        : `Gel / Lead-Acid ${c.batVolts}V ${s.batteryKwh}kWh Battery`;
+      const panelPrice = Number(s.panelUnitPrice ?? 115);
+      // Scale BOS & Labor slightly for larger >= 8kVA systems
       const scale = c.invKva >= 8 ? 1.45 : (c.invKva >= 5 ? 1.0 : 0.8);
-      const bosPrice = Math.round(s.bosKitPrice * scale);
       const laborPrice = Math.round(s.laborPrice * scale);
 
       const rows = [
-        { name: `${c.invKva}kVA Pure Sine Wave Hybrid Inverter`, qty: 1, unit: invPrice },
-        { name: batDesc, qty: c.batCount, unit: batPrice },
-        { name: `550W Monocrystalline Solar Panel`, qty: c.panelCount, unit: panelPrice },
-        { name: 'Mounting Rails, Breakers, Surge Protection & Cables', qty: 1, unit: bosPrice },
-        { name: 'Installation & Commissioning Labor', qty: 1, unit: laborPrice }
+        {
+          name: `${c.invKva}kVA Hybrid Solar Inverter`,
+          qty: 1,
+          unit: invPrice
+        },
+        {
+          name: `${batDesc} (${c.batDodPct}% DoD)`,
+          qty: c.batCount,
+          unit: batPrice
+        },
+        {
+          name: `${c.panelWatts}W ${c.panelTech} Solar Panel`,
+          qty: c.panelCount,
+          unit: panelPrice
+        }
       ];
+
+      if (state.useDetailedBos) {
+        c.bosDetailedItems.forEach(item => {
+          const lineAmt = Number(((Number(item.qty) || 0) * (Number(item.unit) || 0)).toFixed(2));
+          if (lineAmt > 0 || (Number(item.qty) || 0) > 0) {
+            rows.push({
+              name: `BOS: ${item.name}`,
+              qty: Number(item.qty) || 0,
+              unit: Number(item.unit) || 0
+            });
+          }
+        });
+      } else {
+        rows.push({
+          name: 'Balance of System (Mounting Rails, Clamps, Breakers, Surge Protection & Cables)',
+          qty: 1,
+          unit: c.bosLumpSum
+        });
+      }
+
+      rows.push({
+        name: 'Installation & Commissioning Labor',
+        qty: 1,
+        unit: laborPrice
+      });
 
       let total = 0;
       document.getElementById('guided-quote-tbody').innerHTML = rows.map(r => {
@@ -1097,8 +2232,8 @@
           <tr>
             <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(r.name)}</td>
             <td class="py-3 px-3 text-center font-bold text-slate-700">${r.qty}</td>
-            <td class="py-3 px-3 text-right text-slate-600">$${r.unit.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-            <td class="py-3 px-3 text-right font-bold text-slate-900">$${line.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right text-slate-600">$${r.unit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-900">$${line.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
           </tr>
         `;
       }).join('');
@@ -1108,7 +2243,139 @@
       document.getElementById('guided-grand-total').textContent = formattedTotal;
       document.getElementById('step3-price-preview').textContent = `${formattedTotal} USD`;
       document.getElementById('quote-sys-overview').textContent =
-        `${c.invKva}kVA Inverter • ${c.batLabel} • ${c.panelCount}x 550W (${c.totalKwp.toFixed(2)}kWp)`;
+        `${c.invKva}kVA Inverter • ${c.batLabel} • ${c.panelCount}x ${c.panelWatts}W ${c.panelTech} (${c.totalKwp.toFixed(2)}kWp)`;
+    }
+
+    // =========================================================
+    // RIGHT-SIDE QUOTATION ARCHIVE (DEVICE LOCAL STORAGE)
+    // =========================================================
+    function openArchiveDrawer() {
+      renderArchiveList();
+      document.getElementById('archive-drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('archive-drawer');
+      requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+    }
+
+    function closeArchiveDrawer() {
+      const drawer = document.getElementById('archive-drawer');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('archive-drawer-backdrop').classList.add('hidden');
+      }, 250);
+    }
+
+    function saveCurrentQuoteToArchive() {
+      recalculateGuidedSystem();
+      const c = state.computed;
+      if (!c) return;
+
+      const clientName = document.getElementById('client-name-input').value.trim() || 'Valued Client';
+      const town = document.getElementById('client-town-input').value.trim() || 'Zimbabwe';
+      const wa = document.getElementById('client-wa-input').value.trim() || '';
+      const ref = document.getElementById('quote-ref').textContent || `NV-${Date.now().toString().slice(-4)}`;
+
+      const record = {
+        id: 'q_' + Date.now(),
+        ref,
+        savedAt: new Date().toLocaleString('en-GB', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }),
+        clientName,
+        town,
+        wa,
+        runningWatts: Math.round(c.runningW),
+        systemTier: `${c.invKva}kVA Hybrid`,
+        systemSummary: `${c.invKva}kVA • ${c.batLabel} • ${c.panelCount}x ${c.panelWatts}W ${c.panelTech}`,
+        grandTotal: Number(state.grandTotal || 0),
+        appliances: JSON.parse(JSON.stringify(state.appliances)),
+        batteryType: state.batteryType,
+        autonomy: state.autonomy,
+        useDetailedBos: state.useDetailedBos
+      };
+
+      state.archive.unshift(record);
+      persistArchive();
+      renderArchiveList();
+      showToast(`Saved quote for "${clientName}" to app Archive`);
+    }
+
+    function renderArchiveList() {
+      const container = document.getElementById('archive-list-container');
+      if (!container) return;
+
+      if (!state.archive.length) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-300 bg-white">
+            <p class="text-sm font-bold text-slate-700">No saved quotations yet</p>
+            <p class="text-xs text-slate-500 mt-1">Create a quote in Step 4 and tap "Save to Device Archive" to store it here for later re-printing.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.archive.map(item => `
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.clientName)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(item.town)} • ${escapeHtml(item.savedAt)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-emerald-700">$${Number(item.grandTotal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              <div class="text-[10px] font-bold text-slate-400">${escapeHtml(item.ref)}</div>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            <div><strong>Running:</strong> ${Number(item.runningWatts || 0).toLocaleString()} W • <strong>${escapeHtml(item.systemTier)}</strong></div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(item.systemSummary)}</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="loadAndPrintArchivedQuote('${item.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer">
+              🖨️ Load & Re-Print Quote
+            </button>
+            <button type="button" onclick="deleteArchivedQuote('${item.id}')" title="Delete saved quote" class="py-2 px-3 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition cursor-pointer">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadAndPrintArchivedQuote(id) {
+      const record = state.archive.find(q => q.id === id);
+      if (!record) return;
+
+      if (Array.isArray(record.appliances)) {
+        state.appliances = JSON.parse(JSON.stringify(record.appliances));
+        persistAppliances();
+      }
+      state.batteryType = record.batteryType || 'lithium';
+      state.autonomy = record.autonomy || 1.0;
+      state.useDetailedBos = Boolean(record.useDetailedBos);
+
+      document.getElementById('client-name-input').value = record.clientName || '';
+      document.getElementById('client-town-input').value = record.town || 'Zimbabwe';
+      document.getElementById('client-wa-input').value = record.wa || '';
+      document.getElementById('quote-ref').textContent = record.ref || 'NV-ARCHIVED';
+
+      updateQuoteClientInfo();
+      renderApplianceCards();
+      recalculateGuidedSystem();
+      closeArchiveDrawer();
+      goToStep(4);
+
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    }
+
+    function deleteArchivedQuote(id) {
+      state.archive = state.archive.filter(q => q.id !== id);
+      persistArchive();
+      renderArchiveList();
+      showToast('Removed quotation from archive');
     }
 
     function shareGuidedWhatsApp() {
@@ -1117,6 +2384,9 @@
       const clientName = document.getElementById('client-name-input').value.trim() || 'Valued Client';
       const town = document.getElementById('client-town-input').value.trim() || 'Zimbabwe';
       const totalStr = state.grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const bosNote = state.useDetailedBos
+        ? `Itemized BOS & SAZ protection BoQ ($${c.bosDetailedTotal.toFixed(2)})`
+        : 'Mounting kit, protection & installation';
 
       const text = `*SOLAR QUOTATION - ${s.companyName.toUpperCase()}*\n` +
         `Client: *${clientName}* (${town})\n\n` +
@@ -1124,7 +2394,7 @@
         `• Inverter: ${c.invKva}kVA Hybrid\n` +
         `• Battery: ${c.batLabel}\n` +
         `• Solar: ${c.panelCount}x 550W Panels (${c.totalKwp.toFixed(2)}kWp)\n` +
-        `• Includes mounting kit, protection & installation\n\n` +
+        `• Includes: ${bosNote}\n\n` +
         `*Total Price: $${totalStr} USD*\n\n` +
         `Contact us to book installation: ${s.companyPhone}`;
 
@@ -1143,58 +2413,120 @@
     // =========================================================
     // INSTALLER SETTINGS MODAL
     // =========================================================
+    function setFieldValue(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.value = value;
+    }
+
+    function getFieldValue(id, fallback = '') {
+      const el = document.getElementById(id);
+      return el ? el.value : fallback;
+    }
+
+    function handleSettingsBatteryTypeChange() {
+      const type = getFieldValue('cfg-bat-type', 'lithium');
+
+      if (type === 'lithium') {
+        setFieldValue('cfg-bat-voltage', 48);
+        setFieldValue('cfg-bat-kwh', 5.12);
+        setFieldValue('cfg-bat-dod', 85);
+        setFieldValue('cfg-bat-price', 1050);
+      } else {
+        setFieldValue('cfg-bat-voltage', 12);
+        setFieldValue('cfg-bat-kwh', 2.4);
+        setFieldValue('cfg-bat-dod', 50);
+        setFieldValue('cfg-bat-price', 210);
+      }
+    }
+
     function openSettingsModal() {
       const s = state.settings;
-      document.getElementById('cfg-company-name').value = s.companyName;
-      document.getElementById('cfg-company-phone').value = s.companyPhone;
-      document.getElementById('cfg-company-logo').value = s.companyLogo || '';
+      setFieldValue('cfg-company-name', s.companyName);
+      setFieldValue('cfg-company-phone', s.companyPhone);
+      setFieldValue('cfg-company-logo', s.companyLogo || '');
 
       INVERTER_TIERS.forEach(t => {
-        document.getElementById(`cfg-inv-${t}`).value = s.inverterPrices[String(t)];
+        setFieldValue(`cfg-inv-${t}`, s.inverterPrices[String(t)]);
       });
 
-      document.getElementById('cfg-bat-li').value = s.lithium512Price;
-      document.getElementById('cfg-bat-gel').value = s.gel200Price;
-      document.getElementById('cfg-panel-550').value = s.panel550Price;
-      document.getElementById('cfg-bos').value = s.bosKitPrice;
-      document.getElementById('cfg-labor').value = s.laborPrice;
+      setFieldValue('cfg-bat-type', s.batteryType || 'lithium');
+      setFieldValue('cfg-bat-voltage', s.batteryVoltage ?? 48);
+      setFieldValue('cfg-bat-kwh', s.batteryKwh ?? 5.12);
+      setFieldValue('cfg-bat-dod', s.batteryDod ?? 85);
+      setFieldValue('cfg-bat-price', s.batteryUnitPrice ?? 1050);
+
+      setFieldValue('cfg-panel-tech', s.panelTech || 'Monocrystalline');
+      setFieldValue('cfg-panel-watts', s.panelWatts ?? 550);
+      setFieldValue('cfg-panel-price', s.panelUnitPrice ?? 115);
+
+      setFieldValue('cfg-bos', s.bosKitPrice);
+      setFieldValue('cfg-labor', s.laborPrice);
+
+      const u = s.bosUnitPrices;
+      setFieldValue('cfg-bos-rail', u.rail42m);
+      setFieldValue('cfg-bos-clamp', u.clamp);
+      setFieldValue('cfg-bos-pvcable', u.pvCablePerM);
+      setFieldValue('cfg-bos-dcbox', u.dcBoxSet);
+      setFieldValue('cfg-bos-batkit', u.batProtKit);
+      setFieldValue('cfg-bos-acdb', u.acDbSet);
+      setFieldValue('cfg-bos-earth', u.earthConduitKit);
 
       const modal = document.getElementById('guided-settings-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
     function closeSettingsModal() {
       const modal = document.getElementById('guided-settings-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     function saveGuidedSettings(e) {
       e.preventDefault();
+      const batType = getFieldValue('cfg-bat-type', 'lithium');
       const updated = {
         configuredByUser: true,
-        companyName: document.getElementById('cfg-company-name').value.trim() || DEFAULT_GUIDED_SETTINGS.companyName,
-        companyPhone: document.getElementById('cfg-company-phone').value.trim() || DEFAULT_GUIDED_SETTINGS.companyPhone,
-        companyLogo: document.getElementById('cfg-company-logo').value.trim(),
+        companyName: getFieldValue('cfg-company-name', '').trim() || DEFAULT_GUIDED_SETTINGS.companyName,
+        companyPhone: getFieldValue('cfg-company-phone', '').trim() || DEFAULT_GUIDED_SETTINGS.companyPhone,
+        companyLogo: getFieldValue('cfg-company-logo', '').trim(),
         inverterPrices: {},
-        lithium512Price: parseFloat(document.getElementById('cfg-bat-li').value) || 0,
-        gel200Price: parseFloat(document.getElementById('cfg-bat-gel').value) || 0,
-        panel550Price: parseFloat(document.getElementById('cfg-panel-550').value) || 0,
-        bosKitPrice: parseFloat(document.getElementById('cfg-bos').value) || 0,
-        laborPrice: parseFloat(document.getElementById('cfg-labor').value) || 0
+        batteryType: batType,
+        batteryVoltage: Math.max(6, parseFloat(getFieldValue('cfg-bat-voltage', '48')) || 48),
+        batteryKwh: Math.max(0.2, parseFloat(getFieldValue('cfg-bat-kwh', '5.12')) || 5.12),
+        batteryDod: Math.min(98, Math.max(20, parseFloat(getFieldValue('cfg-bat-dod', '85')) || 85)),
+        batteryUnitPrice: Math.max(0, parseFloat(getFieldValue('cfg-bat-price', '0')) || 0),
+        panelTech: getFieldValue('cfg-panel-tech', 'Monocrystalline') || 'Monocrystalline',
+        panelWatts: Math.max(50, parseFloat(getFieldValue('cfg-panel-watts', '550')) || 550),
+        panelUnitPrice: Math.max(0, parseFloat(getFieldValue('cfg-panel-price', '0')) || 0),
+        bosKitPrice: parseFloat(getFieldValue('cfg-bos', '0')) || 0,
+        laborPrice: parseFloat(getFieldValue('cfg-labor', '0')) || 0,
+        bosUnitPrices: {
+          rail42m: parseFloat(getFieldValue('cfg-bos-rail', '0')) || 0,
+          clamp: parseFloat(getFieldValue('cfg-bos-clamp', '0')) || 0,
+          pvCablePerM: parseFloat(getFieldValue('cfg-bos-pvcable', '0')) || 0,
+          dcBoxSet: parseFloat(getFieldValue('cfg-bos-dcbox', '0')) || 0,
+          batProtKit: parseFloat(getFieldValue('cfg-bos-batkit', '0')) || 0,
+          acDbSet: parseFloat(getFieldValue('cfg-bos-acdb', '0')) || 0,
+          earthConduitKit: parseFloat(getFieldValue('cfg-bos-earth', '0')) || 0
+        }
       };
 
       INVERTER_TIERS.forEach(t => {
-        updated.inverterPrices[String(t)] = parseFloat(document.getElementById(`cfg-inv-${t}`).value) || 0;
+        updated.inverterPrices[String(t)] = parseFloat(getFieldValue(`cfg-inv-${t}`, '0')) || 0;
       });
 
       state.settings = updated;
+      state.batteryType = batType;
       localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(updated));
       applyBrandHeader();
       recalculateGuidedSystem();
       closeSettingsModal();
-      showToast('Saved your company branding & USD prices');
+      showToast('Saved your company branding, specs & USD prices');
     }
 
     function escapeHtml(str) {
